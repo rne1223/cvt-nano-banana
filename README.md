@@ -1,7 +1,7 @@
 # Nano Banana for Fusion
 
 Edit a frame, remove or replace things, extend a picture, split a shot into layers or make a new image with Google's
-Nano Banana (Gemini image) models, without leaving the Fusion page of DaVinci Resolve or Fusion Studio. On a Mac.
+Nano Banana (Gemini image) models, without leaving the Fusion page of DaVinci Resolve or Fusion Studio. On a Mac, or on Windows (new, installed by hand).
 
 From [Creative Video Tips](https://creativevideotips.com), created by Chadwick.
 
@@ -25,12 +25,15 @@ From [Creative Video Tips](https://creativevideotips.com), created by Chadwick.
 
 ## What you need
 
-- A Mac with DaVinci Resolve or Fusion Studio (tested with DaVinci Resolve Studio and Fusion Studio).
+- A Mac with DaVinci Resolve or Fusion Studio (tested with DaVinci Resolve Studio and Fusion Studio), or a Windows PC
+  with either (the Windows version has not been tested inside the apps yet).
 - **Python 3** from [python.org](https://www.python.org/downloads/), which Resolve and Fusion use for scripts.
 - A **Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey). Every image is billed by Google to
   your own account; nothing is sent until you click Generate.
 
 ## Install
+
+On a Mac (on Windows, install by hand as below):
 
 1. Quit DaVinci Resolve and Fusion Studio.
 2. Download **NanoBanana-3.35.pkg** from the [latest release](https://github.com/creativevideotips/cvt-nano-banana/releases/latest)
@@ -41,7 +44,8 @@ From [Creative Video Tips](https://creativevideotips.com), created by Chadwick.
 
 To install by hand instead, copy the files in this repository into your Fusion folders (`~/Library/Application
 Support/Blackmagic Design/DaVinci Resolve/Fusion` for Resolve, `~/Library/Application Support/Blackmagic Design/Fusion`
-for Fusion Studio):
+for Fusion Studio; on Windows `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion` for Resolve,
+`%APPDATA%\Blackmagic Design\Fusion` for Fusion Studio):
 
 | File | Folder |
 | --- | --- |
@@ -53,13 +57,14 @@ The script, the node and the hotkey must be the same version. Restart the app af
 
 ## Your API key stays private
 
-- It is saved in your **macOS Keychain**, locked to your login. Other users on the Mac can't read it, and it is never
-  written into the script, the settings file, a comp, an autosave or a project. (Only if the Keychain can't be used does
+- It is saved in your **macOS Keychain** or **Windows Credential Manager**, locked to your login. Other users can't read it, and it is never
+  written into the script, the settings file, a comp, an autosave or a project. (Only if that can't be used does
   it go in a file only you can read, and the window says so.)
 - It is sent **only to Google**, over HTTPS (`generativelanguage.googleapis.com`), as a request header, never in a web
-  address. It is handed to Apple's `curl` privately, so it never shows in the list of running programs.
+  address. On a Mac it is handed to Apple's `curl` privately, so it never shows in the list of running programs; on
+  Windows the script sends it itself.
 - Nothing is sent to Creative Video Tips or anyone else.
-- **Forget Key** on the node removes it from your Mac. If a Mac is handed on, also delete the key at Google AI Studio.
+- **Forget Key** on the node removes it from your computer. If a computer is handed on, also delete the key at Google AI Studio.
 
 ## Good to know
 

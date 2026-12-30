@@ -284,6 +284,10 @@
 #        sRGB (Texture) - CSC; DaVinci color managed: Input Color Space sRGB).
 # v3.34: in ACES projects the media pool tag is Inverse sRGB Piecewise (Inverse Display D65).
 # v3.35: renumbered to match the node (its credit and Comments say MIT License).
+# Windows port (still v3.35): on Windows the request goes out with Python's urllib instead of curl, the
+#        key is kept in Windows Credential Manager, and drive-letter and network folders work. The Mac
+#        still uses curl and the Keychain. A key with characters a Gemini key never has is no longer
+#        written to the fallback key file (both systems).
 #
 # Install location: Fusion/Scripts/Comp  (DaVinci Resolve and Fusion Studio; run via
 #                   Workspace > Scripts, or with Shift+Alt+G from the hotkey file
@@ -298,8 +302,8 @@ inside a mask), or make a new image from a prompt, and bring the result into the
 Loader. Called Nano Banana Edit Frame before v3.00.
 
 You need a Gemini API key (https://aistudio.google.com/apikey). Paste it into
-the window once: it is kept in your macOS Keychain (encrypted by your login), never
-inside the script or in a file. The GEMINI_API_KEY environment variable works too.
+the window once: it is kept in your macOS Keychain or Windows Credential Manager (encrypted
+by your login), never inside the script or in a file. The GEMINI_API_KEY environment variable works too.
 Each request is billed to your Google account, so the script only sends
 something when you click Generate.
 
@@ -341,14 +345,16 @@ Notes:
     ProjectMedia:/VFX/Nano Banana/, which follows the open project.
   * A progress bar shows while Gemini works (usually 10 to 60
     seconds). The status line updates when the request finishes.
-  * The image is sent with curl, which ships with macOS, so nothing extra has
-    to be installed.
+  * The image is sent with curl on a Mac (it ships with macOS) and with Python's own urllib on
+    Windows, so nothing extra has to be installed.
   * The edited image can come back at a different size from the timeline;
     the aspect ratio normally matches the frame you sent.
 """
 
 import base64
+import ctypes
 import glob
+import http.client
 import json
 import math
 import os
@@ -359,7 +365,14 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
+import urllib.request
+import webbrowser
 import zlib
+
+IS_WINDOWS = sys.platform == "win32"
+KEY_STORE = "Windows Credential Manager" if IS_WINDOWS else "Keychain"  # named in messages
+COMPUTER = "PC" if IS_WINDOWS else "Mac"
 
 SCRIPT_TITLE = "Nano Banana"  # prefix for printed messages and window titles
 VERSION = "3.35"                         # keep in sync with the filename, header and docstring
@@ -592,8 +605,8 @@ ASPECTS = [("1:1", 1.0), ("2:3", 2 / 3), ("3:2", 1.5), ("3:4", 0.75), ("4:3", 4 
 # CVT window colours: charcoal with teal accents (see the template).
 # ---------------------------------------------------------------------------
 
-KEY_SAVED_TEXT = "Key saved in your Keychain. Nothing to enter. Paste a new key here only to replace it."
-KEY_MISSING_TEXT = "Paste your Gemini key once. It is kept in your Keychain, not in the script."
+KEY_SAVED_TEXT = "Key saved in your %s. Nothing to enter. Paste a new key here only to replace it." % KEY_STORE
+KEY_MISSING_TEXT = "Paste your Gemini key once. It is kept in your %s, not in the script." % KEY_STORE
 
 WINDOW_STYLE = """
 QWidget { background-color: rgb(46, 58, 66); color: rgb(233, 239, 242); }
@@ -760,7 +773,61 @@ def window_title(name=None):
     return "%s - v%s  |  %s" % (name or SCRIPT_TITLE, VERSION, BRAND)
 
 
+class _Credential(ctypes.Structure):
+    """Windows' CREDENTIALW."""
+    _fields_ = [("Flags", ctypes.c_uint32), ("Type", ctypes.c_uint32), ("TargetName", ctypes.c_wchar_p),
+                ("Comment", ctypes.c_wchar_p), ("LastWritten", ctypes.c_uint32 * 2),
+                ("CredentialBlobSize", ctypes.c_uint32), ("CredentialBlob", ctypes.c_void_p),
+                ("Persist", ctypes.c_uint32), ("AttributeCount", ctypes.c_uint32),
+                ("Attributes", ctypes.c_void_p), ("TargetAlias", ctypes.c_wchar_p),
+                ("UserName", ctypes.c_wchar_p)]
+
+
+CRED_TYPE_GENERIC = 1
+CRED_PERSIST_LOCAL_MACHINE = 2  # kept for this Windows user on this PC, not roamed to others
+
+
+def _credential_api():
+    """advapi32 with the Credential Manager calls declared (64-bit pointers need it)."""
+    api = ctypes.WinDLL("advapi32")
+    api.CredReadW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32,
+                              ctypes.POINTER(ctypes.POINTER(_Credential))]
+    api.CredWriteW.argtypes = [ctypes.POINTER(_Credential), ctypes.c_uint32]
+    api.CredDeleteW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32]
+    for call in (api.CredReadW, api.CredWriteW, api.CredDeleteW):
+        call.restype = ctypes.c_int
+    api.CredFree.argtypes = [ctypes.c_void_p]
+    api.CredFree.restype = None
+    return api
+
+
+def _credential_find(service):
+    api = _credential_api()
+    found = ctypes.POINTER(_Credential)()
+    if not api.CredReadW(service, CRED_TYPE_GENERIC, 0, ctypes.byref(found)):
+        return ""
+    try:
+        cred = found.contents
+        if not cred.CredentialBlob:
+            return ""
+        return ctypes.string_at(cred.CredentialBlob, cred.CredentialBlobSize).decode("utf-8", "replace").strip()
+    finally:
+        api.CredFree(found)
+
+
+def _credential_write(service, key):
+    data = key.encode("utf-8")
+    blob = ctypes.create_string_buffer(data, len(data))
+    cred = _Credential(Type=CRED_TYPE_GENERIC, TargetName=service, UserName=KEYCHAIN_ACCOUNT,
+                       CredentialBlobSize=len(data), CredentialBlob=ctypes.cast(blob, ctypes.c_void_p),
+                       Persist=CRED_PERSIST_LOCAL_MACHINE)
+    return bool(_credential_api().CredWriteW(ctypes.byref(cred), 0))
+
+
+# The keychain_ functions use the macOS Keychain, or Credential Manager on Windows.
 def _keychain_find(service):
+    if IS_WINDOWS:
+        return _credential_find(service)
     try:
         proc = subprocess.run([SECURITY, "find-generic-password", "-a", KEYCHAIN_ACCOUNT,
                                "-s", service, "-w"],
@@ -772,6 +839,8 @@ def _keychain_find(service):
 
 def keychain_delete(service=None):
     """Delete the key's Keychain item (KEYCHAIN_SERVICE by default). True if one was deleted."""
+    if IS_WINDOWS:
+        return bool(_credential_api().CredDeleteW(service or KEYCHAIN_SERVICE, CRED_TYPE_GENERIC, 0))
     try:
         proc = subprocess.run([SECURITY, "delete-generic-password", "-a", KEYCHAIN_ACCOUNT,
                                "-s", service or KEYCHAIN_SERVICE],
@@ -794,12 +863,12 @@ def keychain_read():
 
 
 def forget_key():
-    """Remove the Gemini key from this Mac: both Keychain names and the old key file. Returns the
+    """Remove the Gemini key from this computer: both Keychain names and the old key file. Returns the
     list of what was removed."""
     removed = []
     for service in (KEYCHAIN_SERVICE, OLD_KEYCHAIN_SERVICE):
         while keychain_delete(service):  # in case it is in more than one keychain
-            removed.append("the Keychain item \"%s\"" % service)
+            removed.append("the %s item \"%s\"" % (KEY_STORE, service))
     if os.path.exists(KEY_PATH):
         try:
             os.remove(KEY_PATH)
@@ -817,6 +886,8 @@ def keychain_write(key):
     key = (key or "").strip()
     if not key or not KEY_PATTERN.match(key):
         return False
+    if IS_WINDOWS:
+        return _credential_write(KEYCHAIN_SERVICE, key) and keychain_read() == key
     command = 'add-generic-password -a "%s" -s "%s" -w "%s" -U\n' % (
         KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, key)
     try:
@@ -844,11 +915,13 @@ def load_api_key(typed=""):
             old = f.read().strip()
     except OSError:
         return ""
-    if old and keychain_write(old):  # moved: the file is not needed any more
+    if not KEY_PATTERN.match(old):  # not a key (older versions could save one like this): ask again
+        return ""
+    if keychain_write(old):  # moved: the file is not needed any more
         try:
             os.remove(KEY_PATH)
-            print("%s: moved the Gemini key from %s into your Keychain and deleted the file."
-                  % (SCRIPT_TITLE, KEY_PATH))
+            print("%s: moved the Gemini key from %s into your %s and deleted the file."
+                  % (SCRIPT_TITLE, KEY_PATH, KEY_STORE))
         except OSError:
             pass
     return old
@@ -856,8 +929,10 @@ def load_api_key(typed=""):
 
 def save_api_key(key):
     """Keep the key in the Keychain. Returns "keychain", or "file" if the Keychain could not be used
-    and the key went into a file only the user can read."""
+    and the key went into a file only the user can read, or "" when it was not saved."""
     key = (key or "").strip()
+    if not KEY_PATTERN.match(key):  # never a Gemini key: keep it out of the file too
+        return ""
     if keychain_write(key):
         try:
             os.remove(KEY_PATH)  # an older copy in the file is no longer wanted
@@ -869,7 +944,7 @@ def save_api_key(key):
         fd = os.open(KEY_PATH, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "w") as f:
             f.write(key)
-        print("%s: the Keychain could not be used, so the key was saved in %s." % (SCRIPT_TITLE, KEY_PATH))
+        print("%s: the %s could not be used, so the key was saved in %s." % (SCRIPT_TITLE, KEY_STORE, KEY_PATH))
         return "file"
     except OSError as e:
         print("%s: could not save the API key: %s" % (SCRIPT_TITLE, e))
@@ -1180,8 +1255,60 @@ def extension_for(mime):
 
 
 # ---------------------------------------------------------------------------
-# Gemini request (curl: ships with macOS and uses the system certificates)
+# Gemini request. Mac: curl, which ships with macOS and uses the system certificates (python.org's
+# Python has none there until its certificate step is run). Windows: urllib, which uses Windows' own.
 # ---------------------------------------------------------------------------
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect is an error: following it would send the key's header to another address."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def _post_urllib(url, key, body, tick=None, limit=400):
+    """call_gemini's request with urllib. It runs on a thread, so tick() keeps the window alive; after a
+    cancel or the time limit the thread is left to end by itself and its reply is ignored."""
+    result, done = {}, threading.Event()
+
+    def work():
+        try:
+            request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST", headers={
+                "Content-Type": "application/json", "x-goog-api-key": key})
+            try:
+                with urllib.request.build_opener(_NoRedirect).open(request, timeout=360) as reply:
+                    result["data"] = reply.read()
+            except urllib.error.HTTPError as e:  # Gemini says what is wrong in the body
+                result["status"] = e.code
+                result["data"] = e.read()
+        except (OSError, http.client.HTTPException, ValueError) as e:  # URLError is an OSError
+            result["error"] = "the request failed: %s" % (getattr(e, "reason", None) or e)
+        except Exception as e:
+            result["error"] = "the request failed: %r" % e
+        finally:
+            done.set()
+
+    threading.Thread(target=work, daemon=True).start()
+    started = time.time()
+    # wait() also gives the thread time to run if Fusion's own Wait in tick() blocks Python.
+    while not done.wait(0.05):
+        if tick is not None and tick() is False:
+            return None, "cancelled"
+        if time.time() - started > limit:
+            return None, "the request took too long"
+    if "error" in result:
+        return None, result["error"]
+    try:
+        response = json.loads(result["data"].decode("utf-8", "replace"))
+    except ValueError:
+        response = None
+    status = result.get("status")
+    if status and not (isinstance(response, dict) and "error" in response):
+        return None, "the request failed: HTTP %d" % status
+    if response is None:
+        return None, "Gemini sent a reply that is not JSON"
+    return response, ""
 
 
 def call_gemini(model, key, body, tick=None):
@@ -1192,6 +1319,8 @@ def call_gemini(model, key, body, tick=None):
     if not KEY_PATTERN.match(key or ""):
         return None, ("that API key has characters a Gemini key never has (a space, a quote or a line "
                       "break), so nothing was sent: paste it again")
+    if IS_WINDOWS:
+        return _post_urllib(API_URL % model, key, body, tick)
     try:
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
             json.dump(body, f)
@@ -1247,7 +1376,19 @@ def call_gemini(model, key, body, tick=None):
 
 
 def screen_area():
-    """(left, top, width, height) of the screen, minus the menu bar, in points, or None."""
+    """(left, top, width, height) of the screen, minus the menu bar (Windows: the main screen, minus
+    the taskbar), in points, or None."""
+    if IS_WINDOWS:
+        try:
+            user32 = ctypes.WinDLL("user32")
+            area = (ctypes.c_long * 4)()  # left, top, right, bottom
+            if not user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(area), 0):  # SPI_GETWORKAREA
+                return None
+            scale = (user32.GetDpiForSystem() or 96) / 96.0  # to the units windows are placed in
+        except (OSError, AttributeError):
+            return None
+        left, top, right, bottom = (int(v / scale) for v in area)
+        return left, top, right - left, bottom - top
     script = ("ObjC.import('AppKit'); var p = $.NSScreen.screens.objectAtIndex(0).frame; "
               "var v = $.NSScreen.mainScreen.visibleFrame; "
               "[p.size.height, v.origin.x, v.origin.y, v.size.width, v.size.height].join(',')")
@@ -1302,10 +1443,15 @@ def default_out_dir(is_resolve):
     return OUT_DIR_RESOLVE if is_resolve else OUT_DIR_STUDIO
 
 
+def is_windows_path(path):
+    """True for a full Windows path: C:\\folder, C:/folder or \\\\server\\share."""
+    return bool(re.match(r"[A-Za-z]:[\\/]|\\\\", path))
+
+
 def unmapped(path):
     """True when a path still has a path name this app does not know (ProjectMedia: in Fusion
     Studio) or a %{...} token, so it is not a real folder."""
-    return (":" in path and not path.startswith("/")) or "%{" in path
+    return (":" in path and not path.startswith("/") and not is_windows_path(path)) or "%{" in path
 
 
 def host_out_dir(fusion, comp, text, is_resolve):
@@ -1325,14 +1471,17 @@ def host_out_dir(fusion, comp, text, is_resolve):
 def real_path(fusion, text, comp=None):
     """Turn a typed path (a Resolve path name such as ProjectMedia:/Stills/, or ~) into a real one."""
     text = (text or "").strip()
-    if ":" in text and not text.startswith(("/", "~")):
+    if ":" in text and not text.startswith(("/", "~")) and not is_windows_path(text):
         try:
             mapped = (comp or fusion).MapPath(text)
         except Exception:
             mapped = None
         if mapped and mapped != text:
             text = str(mapped)
-    return os.path.expanduser(text)
+    text = os.path.expanduser(text)
+    if IS_WINDOWS and is_windows_path(text):  # one kind of slash, as Resolve's media pool gives paths
+        text = os.path.normpath(text)
+    return text
 
 
 # ---------------------------------------------------------------------------
@@ -1346,14 +1495,16 @@ def get_resolve():
     if injected is not None:
         return injected
 
-    api = os.environ.get(
-        "RESOLVE_SCRIPT_API",
-        "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting",
-    )
-    lib = os.environ.get(
-        "RESOLVE_SCRIPT_LIB",
-        "/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so",
-    )
+    if IS_WINDOWS:
+        api = os.path.join(os.environ.get("PROGRAMDATA", r"C:\ProgramData"), "Blackmagic Design",
+                           "DaVinci Resolve", "Support", "Developer", "Scripting")
+        lib = os.path.join(os.environ.get("PROGRAMFILES", r"C:\Program Files"), "Blackmagic Design",
+                           "DaVinci Resolve", "fusionscript.dll")
+    else:
+        api = "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting"
+        lib = "/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so"
+    api = os.environ.get("RESOLVE_SCRIPT_API", api)
+    lib = os.environ.get("RESOLVE_SCRIPT_LIB", lib)
     os.environ["RESOLVE_SCRIPT_API"] = api
     os.environ["RESOLVE_SCRIPT_LIB"] = lib
     modules = os.path.join(api, "Modules")
@@ -1754,7 +1905,10 @@ def dismiss_render_dialog(fusion, comp, tries=12):
     """Click OK on Fusion's "Render completed!" box (a window named after the comp) so it does not
     stay on screen. Returns (clicked, problem): problem is "" or why it could not be done.
 
-    Uses System Events, which needs the app to be allowed under Privacy & Security > Accessibility."""
+    Uses System Events, which needs the app to be allowed under Privacy & Security > Accessibility.
+    Mac only: on Windows a box, if Fusion shows one, is left for the user to close."""
+    if IS_WINDOWS:
+        return False, ""
     try:
         name = re.sub(r"\.comp$", "", comp.GetAttrs()["COMPS_Name"] or "")
     except Exception:
@@ -2967,7 +3121,7 @@ def show_window(fusion, comp, bmd, settings):
             where = save_api_key(values["key"])
             itm["Key"].Text = ""
             itm["Key"].PlaceholderText = (KEY_SAVED_TEXT if where == "keychain" else
-                                          "Key saved in ~/.cvt (the Keychain could not be used). Paste a new key only to replace it."
+                                          "Key saved in ~/.cvt (the %s could not be used). Paste a new key only to replace it." % KEY_STORE
                                           if where == "file" else KEY_MISSING_TEXT)
         itm["Status"].StyleSheet = BIG_WARNING_STYLE
         itm["Status"].Text = "WORKING - DO NOT TOUCH %s" % app_name.upper()
@@ -3895,7 +4049,7 @@ def key_window(fusion, bmd, refused=False):
     intro = ("Gemini refused the saved key. Paste a new one." if refused else
              "Paste your Gemini API key once.")
     private = ("Your key is private:\n"
-               "\u2022  Saved in your macOS Keychain, locked to your login\n"
+               "\u2022  Saved in your " + ("" if IS_WINDOWS else "macOS ") + KEY_STORE + ", locked to your login\n"
                "\u2022  Sent only to Google, never to Creative Video Tips\n"
                "\u2022  Not stored in the comp, the project or any file")
     win = disp.AddWindow({
@@ -3931,13 +4085,17 @@ def key_window(fusion, bmd, refused=False):
             return
         itm["Key"].Text = ""
         itm["Note"].StyleSheet = WARNING_STYLE
-        itm["Note"].Text = ("That key could not be saved in your Keychain. Check it was pasted whole, "
-                            "with no spaces, and try again.")
+        itm["Note"].Text = ("That key could not be saved in your %s. Check it was pasted whole, "
+                            "with no spaces, and try again." % KEY_STORE)
 
     def on_close(ev):
         loop.exit()
 
     def on_get_key(ev):
+        if IS_WINDOWS:
+            if not webbrowser.open(KEY_PAGE_URL):
+                itm["Note"].Text = "Could not open the browser: go to %s" % KEY_PAGE_URL
+            return
         try:
             subprocess.Popen(["/usr/bin/open", KEY_PAGE_URL])  # the default browser; the window stays open
         except OSError as e:
@@ -3972,9 +4130,10 @@ def take_node_key(parts):
             pass
         if not keychain_write(typed):
             show_key_field(parts)
-            return ("The key in this node's old API Key field could not be saved in your Keychain, so "
-                    "the field was cleared and nothing was sent. Click Generate and paste it in the window.")
-        print("%s: moved the Gemini key from the node's old field into your Keychain." % SCRIPT_TITLE)
+            return ("The key in this node's old API Key field could not be saved in your %s, so "
+                    "the field was cleared and nothing was sent. Click Generate and paste it in the window."
+                    % KEY_STORE)
+        print("%s: moved the Gemini key from the node's old field into your %s." % (SCRIPT_TITLE, KEY_STORE))
     show_key_field(parts)
     return ""
 
@@ -4000,13 +4159,14 @@ def run_node(fusion, comp, bmd, request):
             show_key_field(parts)
             still = keychain_read() or os.environ.get("GEMINI_API_KEY", "").strip()
             if removed and not still:
-                message = ("The Gemini key is removed from this Mac. To stop it working anywhere, also "
-                           "delete it at aistudio.google.com/apikey.")
+                message = ("The Gemini key is removed from this %s. To stop it working anywhere, also "
+                           "delete it at aistudio.google.com/apikey." % COMPUTER)
             elif still:
-                message = ("A Gemini key is still found (the GEMINI_API_KEY setting, or a keychain this "
-                           "script cannot change): remove it there.")
+                message = ("A Gemini key is still found (the GEMINI_API_KEY setting, or a %s this "
+                           "script cannot change): remove it there."
+                           % ("Credential Manager entry" if IS_WINDOWS else "keychain"))
             else:
-                message = "No Gemini key was saved on this Mac."
+                message = "No Gemini key was saved on this %s." % COMPUTER
             set_status(parts, message)
             print("%s: Forget Key: removed %s." % (SCRIPT_TITLE, ", ".join(removed) or "nothing"))
             return 0
@@ -4032,7 +4192,7 @@ def run_node(fusion, comp, bmd, request):
             # One window per click: a second window opened after the key window in the same run never
             # showed (v3.26-3.29), so the key window ends this click and Generate is clicked again.
             if key_window(fusion, bmd):
-                set_status(parts, "Key saved in your Keychain. Click Generate again.")
+                set_status(parts, "Key saved in your %s. Click Generate again." % KEY_STORE)
                 return 0
             set_status(parts, "No Gemini key, so nothing was sent. Click Generate and paste your key in "
                               "the window that opens.")
@@ -4046,8 +4206,8 @@ def run_node(fusion, comp, bmd, request):
         set_status(parts, message if ok or message.startswith("Cancelled") else "Nothing changed: " + message)
         if not ok and "api key" in message.lower() and ("not valid" in message.lower() or "invalid" in message.lower()):
             forget_key()  # Gemini refused it: remove it, so the next Generate asks for a new one
-            set_status(parts, "Gemini refused the API key, so it was removed from your Keychain. Click "
-                              "Generate to paste a new one.")
+            set_status(parts, "Gemini refused the API key, so it was removed from your %s. Click "
+                              "Generate to paste a new one." % KEY_STORE)
         print("%s: %s: %s" % (SCRIPT_TITLE, node.Name, message))
         return 0 if ok else 1
     finally:
@@ -4058,6 +4218,11 @@ def run_node(fusion, comp, bmd, request):
 
 
 def main():
+    if IS_WINDOWS:
+        try:  # a prompt in another alphabet must not stop the job when it is printed
+            sys.stdout.reconfigure(errors="replace")
+        except Exception:  # Fusion's own console object
+            pass
     resolve_app = globals().get("resolve")
     fusion = globals().get("fusion")
     if fusion is None:
