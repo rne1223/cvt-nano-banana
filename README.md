@@ -75,6 +75,7 @@ The script, its `cvt_nano_banana` folder, the node and the hotkey must be the sa
 - Results are pictures Gemini makes: check them, and try more variations or a better prompt when one is off.
 - Gemini picks the pixel size of what it returns; the Resize after each Loader puts it back to the size that was sent.
 - The guide covers every setting, prompting tips, layers, outpainting, file names and how to remove the key.
+- What changed in each version is in the [changelog](CHANGELOG.md).
 
 ## License
 
