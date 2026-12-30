@@ -1,0 +1,3587 @@
+{
+ "crops": [
+  [
+   [
+    0,
+    0,
+    512,
+    512
+   ],
+   "1:1"
+  ],
+  [
+   [
+    0,
+    0,
+    512,
+    512
+   ],
+   "1:1"
+  ],
+  [
+   [
+    0,
+    0,
+    512,
+    512
+   ],
+   "1:1"
+  ],
+  [
+   [
+    228,
+    152,
+    745,
+    596
+   ],
+   "5:4"
+  ],
+  [
+   [
+    90,
+    0,
+    1020,
+    1020
+   ],
+   "1:1"
+  ],
+  [
+   [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "16:9"
+  ],
+  [
+   [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "16:9"
+  ],
+  [
+   [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "16:9"
+  ],
+  [
+   [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "16:9"
+  ],
+  [
+   [
+    1408,
+    568,
+    512,
+    512
+   ],
+   "1:1"
+  ],
+  [
+   [
+    1408,
+    568,
+    512,
+    512
+   ],
+   "1:1"
+  ],
+  [
+   [
+    1408,
+    568,
+    512,
+    512
+   ],
+   "1:1"
+  ]
+ ],
+ "layers": {
+  "comments": [
+   "sky",
+   "the desk chair",
+   "",
+   "iMac 24",
+   ""
+  ],
+  "names": [
+   "background",
+   "cutout1_desk_chair",
+   "cutout2_mask",
+   "cutout3_imac_24_layer",
+   "cutout4_mask"
+  ],
+  "one_mask": "Split image 1 into 2 separate raster layers and return them as 2 separate images, in back-to-front order, each one the full canvas with everything at its original position and scale. Layer 1: the opaque background, with the items below removed and the area behind them, including their shadows and reflections, filled in with what would naturally be there. Each following layer: only that item, on a transparent background, cut out of image 1 exactly as it is: the same pixels, reflections, lighting, color and grain. Do not redraw, clean up or add any detail. Items: (2) the object inside the white area of the mask in image 2. Image 2 is a black-and-white mask for image 1, used only to point out items; do not return it.",
+  "plans": [
+   [
+    [
+     {
+      "mask": null,
+      "text": "the desk chair"
+     },
+     {
+      "mask": 2,
+      "text": ""
+     },
+     {
+      "mask": null,
+      "text": "iMac 24"
+     },
+     {
+      "mask": 5,
+      "text": ""
+     }
+    ],
+    ""
+   ],
+   [
+    [],
+    "Say what to cut out, in a Cutout box for each item (Cutout 1 is the one furthest back), or connect a mask for each."
+   ],
+   [
+    [],
+    "That is 9 layers; ask for at most 8 at a time."
+   ],
+   [
+    [
+     {
+      "mask": null,
+      "text": "a vase"
+     },
+     {
+      "mask": 2,
+      "text": "the lamp"
+     },
+     {
+      "mask": null,
+      "text": "plant"
+     },
+     {
+      "mask": 1,
+      "text": ""
+     }
+    ],
+    ""
+   ],
+   [
+    [],
+    "The prompt names mask 4, but there is no mask 4."
+   ],
+   [
+    [],
+    "The prompt names mask 1 twice: give each mask one line."
+   ]
+  ],
+  "prompts": [
+   "Split image 1 into 5 separate raster layers and return them as 5 separate images, in back-to-front order, each one the full canvas with everything at its original position and scale. Layer 1: the opaque background, with the items below removed and the area behind them, including their shadows and reflections, filled in with what would naturally be there. Each following layer: only that item, on a transparent background, cut out of image 1 exactly as it is: the same pixels, reflections, lighting, color and grain. Do not redraw, clean up or add any detail. Items: (2) the desk chair; (3) the object inside the white area of the mask in image 2; (4) iMac 24; (5) the object inside the white area of the mask in image 3. Images 2 to 3 are black-and-white masks for image 1, used only to point out items; do not return them.",
+   "Split image 1 into 5 separate raster layers and return them as 5 separate images, in back-to-front order, each one the full canvas with everything at its original position and scale. Layer 1: the opaque background, which replaces everything in image 1 that is not one of the items below, such as a green screen, with this new scene: a beach. at dusk. It fills the whole canvas and none of the items are in it, only the empty scene. Match the light on the items: the same direction, softness, color and contrast. Match the camera that filmed the items: the same height, angle, lens and scale. Put the ground where the items would stand on it. Each following layer: only that item, on a transparent background, cut out of image 1 exactly as it is: the same pixels, reflections, lighting, color and grain. Do not redraw, clean up or add any detail. Items: (2) the desk chair; (3) the object inside the white area of the mask in image 2; (4) iMac 24; (5) the object inside the white area of the mask in image 3. Images 2 to 3 are black-and-white masks for image 1, used only to point out items; do not return them.",
+   "Split image 1 into 5 separate raster layers and return them as 5 separate images, in back-to-front order, each one the full canvas with everything at its original position and scale. Layer 1: the opaque background, with the items below removed and the area behind them, including their shadows and reflections, filled in with what would naturally be there. Each following layer: only that item, on a transparent background, cut out of image 1 exactly as it is: the same pixels, reflections, lighting, color and grain. Do not redraw, clean up or add any detail. Below each item also keep the contact shadow it casts on the ground, as soft, semi-transparent black that fades out to fully transparent: only the darkening, with none of the ground's texture, color or light in it. The background layer has no shadows of the items. Items: (2) the desk chair; (3) the object inside the white area of the mask in image 2; (4) iMac 24; (5) the object inside the white area of the mask in image 3. Images 2 to 3 are black-and-white masks for image 1, used only to point out items; do not return them.",
+   "Split image 1 into 5 separate raster layers and return them as 5 separate images, in back-to-front order, each one the full canvas with everything at its original position and scale. Layer 1: the opaque background, which replaces everything in image 1 that is not one of the items below, such as a green screen, with this new scene: a beach. at dusk. It fills the whole canvas and none of the items are in it, only the empty scene. Match the light on the items: the same direction, softness, color and contrast. Match the camera that filmed the items: the same height, angle, lens and scale. Put the ground where the items would stand on it. Each following layer: only that item, on a transparent background, cut out of image 1 exactly as it is: the same pixels, reflections, lighting, color and grain. Do not redraw, clean up or add any detail. Below each item also keep the contact shadow it casts on the ground, as soft, semi-transparent black that fades out to fully transparent: only the darkening, with none of the ground's texture, color or light in it. The background layer has no shadows of the items. Items: (2) the desk chair; (3) the object inside the white area of the mask in image 2; (4) iMac 24; (5) the object inside the white area of the mask in image 3. Images 2 to 3 are black-and-white masks for image 1, used only to point out items; do not return them."
+  ]
+ },
+ "more_images": "2 images came back and only the first is kept; use Mode Layers to get them all.",
+ "names": {
+  "base": [
+   "NYC_sh010_nb3_f0007_inpaint",
+   "sh_nb2_new"
+  ],
+  "stem": [
+   "NYC_sh010",
+   "NYC_sh010",
+   "a_b_c",
+   "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP_cccccccccccccccccccccccccccccccccccccccc",
+   "NYC_NYCB"
+  ]
+ },
+ "node before stepping": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 4,
+     "NBPrompt": "a cat",
+     "NBRoom": 35,
+     "NBVariations": 1,
+     "ToAlpha": 8
+    },
+    "NB_Loader": {
+     "Clip": "<OUT>/out/sh010_nb3_new_A.png",
+     "Clip1.PNGFormat.PostMultiply": 0,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "MissingFrames": 0,
+     "PostMultiplyByAlpha": 0
+    },
+    "NB_Out": {
+     "Mix": 1.0
+    },
+    "NB_Resize": {
+     "Height": 48,
+     "UseFrameFormatSettings": 0,
+     "Width": 64
+    },
+    "NB_Uncrop": {
+     "KeepCentered": 0,
+     "XOffset": 0,
+     "XSize": 64,
+     "YOffset": 0,
+     "YSize": 48
+    }
+   },
+   "takes": [
+    [
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_new_A.png",
+      "cutout": false,
+      "file": "sh010_nb3_new_A.png",
+      "frame": null,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       64,
+       48
+      ],
+      "sent": [
+       64,
+       48
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_new_B.png",
+      "cutout": false,
+      "file": "sh010_nb3_new_B.png",
+      "frame": null,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       64,
+       48
+      ],
+      "sent": [
+       64,
+       48
+      ]
+     }
+    ],
+    0
+   ]
+  },
+  "files": [
+   "out/sh010_nb3_new_A.png",
+   "out/sh010_nb3_new_B.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     10.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_new_A.png",
+     "Comments": "a cat",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_new_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     13.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_new_B.png",
+     "Comments": "a cat",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_new_B",
+    "type": "Loader",
+    "wires": {}
+   }
+  ],
+  "result": [
+   true,
+   "Take 1 of 2 (new image): sh010_nb3_new_A.png. 2 new takes in <OUT>/out. Previous and Next switch takes. It is 64x48, as generated (the comp is 800x600). Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [],
+    "model": "gemini-nano-banana-3",
+    "text": "a cat"
+   },
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [],
+    "model": "gemini-nano-banana-3",
+    "text": "a cat"
+   }
+  ]
+ },
+ "node edit": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 0,
+     "NBPrompt": "make it blue",
+     "NBRoom": 35,
+     "NBSize": 4,
+     "NBVariations": 1,
+     "ToAlpha": 3
+    },
+    "NB_Loader": {
+     "Clip": "<OUT>/out/sh010_nb2_f1045_edit_A.png",
+     "Clip1.PNGFormat.PostMultiply": 0,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "MissingFrames": 0,
+     "PostMultiplyByAlpha": 0
+    },
+    "NB_Out": {
+     "Mix": 1.0
+    },
+    "NB_Resize": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "NB_Uncrop": {
+     "KeepCentered": 0,
+     "XOffset": 0,
+     "XSize": 800,
+     "YOffset": 0,
+     "YSize": 600
+    }
+   },
+   "takes": [
+    [
+     {
+      "alpha_from_input": true,
+      "clip": "<OUT>/out/sh010_nb2_f1045_edit_A.png",
+      "cutout": false,
+      "file": "sh010_nb2_f1045_edit_A.png",
+      "frame": 1045,
+      "model": "gemini-3.1-flash-image",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     },
+     {
+      "alpha_from_input": true,
+      "clip": "<OUT>/out/sh010_nb2_f1045_edit_B.png",
+      "cutout": false,
+      "file": "sh010_nb2_f1045_edit_B.png",
+      "frame": 1045,
+      "model": "gemini-3.1-flash-image",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     }
+    ],
+    0
+   ]
+  },
+  "files": [
+   "out/sh010_nb2_f1045_edit_A.png",
+   "out/sh010_nb2_f1045_edit_B.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   },
+   {
+    "at": [
+     6.5,
+     10.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb2_f1045_edit_A.png",
+     "Comments": "make it blue",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB2_f1045_edit_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     10.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB2_f1045_edit_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB2_f1045_edit_A"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     13.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb2_f1045_edit_B.png",
+     "Comments": "make it blue",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB2_f1045_edit_B",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     13.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB2_f1045_edit_B",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB2_f1045_edit_B"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Take 1 of 2 (frame 1045): sh010_nb2_f1045_edit_A.png. 2 new takes in <OUT>/out. Previous and Next switch takes. Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3",
+      "imageSize": "2K"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "model": "gemini-3.1-flash-image",
+    "text": "make it blue\n\nFill any area you change or remove with what would naturally be behind it, matching the surrounding texture, lighting, colour and grain. Keep everything else in the image exactly the same: framing, composition, colours, detail and grain. Do not add any new objects, text or marks."
+   },
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3",
+      "imageSize": "2K"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "model": "gemini-3.1-flash-image",
+    "text": "make it blue\n\nFill any area you change or remove with what would naturally be behind it, matching the surrounding texture, lighting, colour and grain. Keep everything else in the image exactly the same: framing, composition, colours, detail and grain. Do not add any new objects, text or marks."
+   }
+  ]
+ },
+ "node inpaint": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 4,
+     "NBPrompt": "",
+     "NBRoom": 35,
+     "ToAlpha": 3
+    },
+    "NB_Loader": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_inpaint_A.png",
+     "Clip1.PNGFormat.PostMultiply": 0,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "MissingFrames": 0,
+     "PostMultiplyByAlpha": 0
+    },
+    "NB_Out": {
+     "Mix": 1.0
+    },
+    "NB_Resize": {
+     "Height": 512,
+     "UseFrameFormatSettings": 0,
+     "Width": 512
+    },
+    "NB_Uncrop": {
+     "KeepCentered": 0,
+     "XOffset": -86,
+     "XSize": 800,
+     "YOffset": -88,
+     "YSize": 600
+    }
+   },
+   "takes": [
+    [
+     {
+      "alpha_from_input": true,
+      "clip": "<OUT>/out/sh010_nb3_f1045_inpaint_A.png",
+      "cutout": false,
+      "file": "sh010_nb3_f1045_inpaint_A.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       86,
+       88
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       512,
+       512
+      ]
+     }
+    ],
+    0
+   ]
+  },
+  "files": [
+   "out/sh010_nb3_f1045_inpaint_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     10,
+     7
+    ],
+    "inputs": {},
+    "name": "Masked",
+    "type": "MatteControl",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     10.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_inpaint_A.png",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_inpaint_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     6.5,
+     10.5
+    ],
+    "inputs": {
+     "Height": 512,
+     "UseFrameFormatSettings": 0,
+     "Width": 512
+    },
+    "name": "Resize_NB3_f1045_inpaint_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_inpaint_A"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     10.5
+    ],
+    "inputs": {
+     "KeepCentered": 0,
+     "XOffset": -86,
+     "XSize": 800,
+     "YOffset": -88,
+     "YSize": 600
+    },
+    "name": "Crop_Uncrop_NB3_f1045_inpaint_A",
+    "type": "Crop",
+    "wires": {
+     "Input": "Resize_NB3_f1045_inpaint_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Take 1 of 1 (frame 1045): sh010_nb3_f1045_inpaint_A.png. 1 new take in <OUT>/out. Gemini returned 64x48, a different shape from the 512x512 sent, so it is stretched by about 33%. Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "1:1"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 512x512 2a8d8af10dd5",
+     "image/png 512x512 7f88171d2d2f"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "Image 2 is a black-and-white mask for image 1. Remove whatever is inside the white area of the mask from image 1 and fill that area with what would naturally be behind it, matching the surrounding texture, lighting, color and grain. Keep everything outside the white area exactly the same. Do not add any new objects, text or marks. Return only the edited image 1."
+   }
+  ]
+ },
+ "node layers": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBLayer1": "the ball",
+     "NBLayer3": "a lamp",
+     "NBLayerCount": 3,
+     "NBModel": 4,
+     "NBPlate": 1,
+     "NBPrompt": "",
+     "NBRoom": 35,
+     "NBVariations": 1,
+     "NBWording": 2,
+     "ToAlpha": 8
+    },
+    "NB_Loader": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_A_background.png",
+     "Clip1.PNGFormat.PostMultiply": 0,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "MissingFrames": 0,
+     "PostMultiplyByAlpha": 0
+    },
+    "NB_Out": {
+     "Mix": 1.0
+    },
+    "NB_Resize": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "NB_Uncrop": {
+     "KeepCentered": 0,
+     "XOffset": 0,
+     "XSize": 800,
+     "YOffset": 0,
+     "YSize": 600
+    }
+   },
+   "takes": [
+    [
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_f1045_layers_A_background.png",
+      "cutout": false,
+      "file": "sh010_nb3_f1045_layers_A_background.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_f1045_layers_A_cutout1_ball.png",
+      "cutout": true,
+      "file": "sh010_nb3_f1045_layers_A_cutout1_ball.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_f1045_layers_A_cutout2_mask.png",
+      "cutout": true,
+      "file": "sh010_nb3_f1045_layers_A_cutout2_mask.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_f1045_layers_A_cutout3_lamp.png",
+      "cutout": true,
+      "file": "sh010_nb3_f1045_layers_A_cutout3_lamp.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_f1045_layers_B_background.png",
+      "cutout": false,
+      "file": "sh010_nb3_f1045_layers_B_background.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_f1045_layers_B_cutout1_ball.png",
+      "cutout": true,
+      "file": "sh010_nb3_f1045_layers_B_cutout1_ball.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_f1045_layers_B_cutout2_mask.png",
+      "cutout": true,
+      "file": "sh010_nb3_f1045_layers_B_cutout2_mask.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_f1045_layers_B_cutout3_lamp.png",
+      "cutout": true,
+      "file": "sh010_nb3_f1045_layers_B_cutout3_lamp.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       800,
+       600
+      ]
+     }
+    ],
+    0
+   ]
+  },
+  "files": [
+   "out/sh010_nb3_f1045_layers_A_background.png",
+   "out/sh010_nb3_f1045_layers_A_cutout1_ball.png",
+   "out/sh010_nb3_f1045_layers_A_cutout2_mask.png",
+   "out/sh010_nb3_f1045_layers_A_cutout3_lamp.png",
+   "out/sh010_nb3_f1045_layers_B_background.png",
+   "out/sh010_nb3_f1045_layers_B_cutout1_ball.png",
+   "out/sh010_nb3_f1045_layers_B_cutout2_mask.png",
+   "out/sh010_nb3_f1045_layers_B_cutout3_lamp.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     1,
+     1
+    ],
+    "inputs": {},
+    "name": "Matte",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     12,
+     7
+    ],
+    "inputs": {},
+    "name": "Polygon1",
+    "type": "PolygonMask",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   },
+   {
+    "at": [
+     6.5,
+     10.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_A_background.png",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_A_background",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     10.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_A_background",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_A_background"
+    }
+   },
+   {
+    "at": [
+     3.5,
+     13.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_A_cutout1_ball.png",
+     "Clip1.PNGFormat.PostMultiply": 1,
+     "Comments": "the ball",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "PostMultiplyByAlpha": 0
+    },
+    "name": "Loader_NB3_f1045_A_cutout1_ball",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     13.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_A_cutout1_ball",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_A_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     13.5
+    ],
+    "inputs": {
+     "CombineOp": 0,
+     "MatteCombine": 4,
+     "PostMultiplyImage": 1
+    },
+    "name": "MatteControl_NB3_f1045_A_cutout1_ball",
+    "type": "MatteControl",
+    "wires": {
+     "Background": "Plate",
+     "Foreground": "Resize_NB3_f1045_A_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     13.5
+    ],
+    "inputs": {},
+    "name": "Merge1",
+    "type": "Merge",
+    "wires": {
+     "Background": "Resize_NB3_f1045_A_background",
+     "Foreground": "MatteControl_NB3_f1045_A_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     3.5,
+     16.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_A_cutout2_mask.png",
+     "Clip1.PNGFormat.PostMultiply": 1,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "PostMultiplyByAlpha": 0
+    },
+    "name": "Loader_NB3_f1045_A_cutout2_mask",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     16.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_A_cutout2_mask",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_A_cutout2_mask"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     16.5
+    ],
+    "inputs": {
+     "CombineOp": 0,
+     "MatteCombine": 4,
+     "PostMultiplyImage": 1
+    },
+    "name": "MatteControl_NB3_f1045_A_cutout2_mask",
+    "type": "MatteControl",
+    "wires": {
+     "Background": "Plate",
+     "Foreground": "Resize_NB3_f1045_A_cutout2_mask"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     16.5
+    ],
+    "inputs": {},
+    "name": "Merge2",
+    "type": "Merge",
+    "wires": {
+     "Background": "Merge1",
+     "Foreground": "MatteControl_NB3_f1045_A_cutout2_mask"
+    }
+   },
+   {
+    "at": [
+     3.5,
+     19.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_A_cutout3_lamp.png",
+     "Clip1.PNGFormat.PostMultiply": 1,
+     "Comments": "a lamp",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "PostMultiplyByAlpha": 0
+    },
+    "name": "Loader_NB3_f1045_A_cutout3_lamp",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     19.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_A_cutout3_lamp",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_A_cutout3_lamp"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     19.5
+    ],
+    "inputs": {
+     "CombineOp": 0,
+     "MatteCombine": 4,
+     "PostMultiplyImage": 1
+    },
+    "name": "MatteControl_NB3_f1045_A_cutout3_lamp",
+    "type": "MatteControl",
+    "wires": {
+     "Background": "Plate",
+     "Foreground": "Resize_NB3_f1045_A_cutout3_lamp"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     19.5
+    ],
+    "inputs": {},
+    "name": "Merge3",
+    "type": "Merge",
+    "wires": {
+     "Background": "Merge2",
+     "Foreground": "MatteControl_NB3_f1045_A_cutout3_lamp"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     22.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_B_background.png",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_B_background",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     22.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_B_background",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_B_background"
+    }
+   },
+   {
+    "at": [
+     3.5,
+     25.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_B_cutout1_ball.png",
+     "Clip1.PNGFormat.PostMultiply": 1,
+     "Comments": "the ball",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "PostMultiplyByAlpha": 0
+    },
+    "name": "Loader_NB3_f1045_B_cutout1_ball",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     25.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_B_cutout1_ball",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_B_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     25.5
+    ],
+    "inputs": {
+     "CombineOp": 0,
+     "MatteCombine": 4,
+     "PostMultiplyImage": 1
+    },
+    "name": "MatteControl_NB3_f1045_B_cutout1_ball",
+    "type": "MatteControl",
+    "wires": {
+     "Background": "Plate",
+     "Foreground": "Resize_NB3_f1045_B_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     25.5
+    ],
+    "inputs": {},
+    "name": "Merge4",
+    "type": "Merge",
+    "wires": {
+     "Background": "Resize_NB3_f1045_B_background",
+     "Foreground": "MatteControl_NB3_f1045_B_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     3.5,
+     28.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_B_cutout2_mask.png",
+     "Clip1.PNGFormat.PostMultiply": 1,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "PostMultiplyByAlpha": 0
+    },
+    "name": "Loader_NB3_f1045_B_cutout2_mask",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     28.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_B_cutout2_mask",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_B_cutout2_mask"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     28.5
+    ],
+    "inputs": {
+     "CombineOp": 0,
+     "MatteCombine": 4,
+     "PostMultiplyImage": 1
+    },
+    "name": "MatteControl_NB3_f1045_B_cutout2_mask",
+    "type": "MatteControl",
+    "wires": {
+     "Background": "Plate",
+     "Foreground": "Resize_NB3_f1045_B_cutout2_mask"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     28.5
+    ],
+    "inputs": {},
+    "name": "Merge5",
+    "type": "Merge",
+    "wires": {
+     "Background": "Merge4",
+     "Foreground": "MatteControl_NB3_f1045_B_cutout2_mask"
+    }
+   },
+   {
+    "at": [
+     3.5,
+     31.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_B_cutout3_lamp.png",
+     "Clip1.PNGFormat.PostMultiply": 1,
+     "Comments": "a lamp",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "PostMultiplyByAlpha": 0
+    },
+    "name": "Loader_NB3_f1045_B_cutout3_lamp",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     31.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_B_cutout3_lamp",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_B_cutout3_lamp"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     31.5
+    ],
+    "inputs": {
+     "CombineOp": 0,
+     "MatteCombine": 4,
+     "PostMultiplyImage": 1
+    },
+    "name": "MatteControl_NB3_f1045_B_cutout3_lamp",
+    "type": "MatteControl",
+    "wires": {
+     "Background": "Plate",
+     "Foreground": "Resize_NB3_f1045_B_cutout3_lamp"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     31.5
+    ],
+    "inputs": {},
+    "name": "Merge6",
+    "type": "Merge",
+    "wires": {
+     "Background": "Merge5",
+     "Foreground": "MatteControl_NB3_f1045_B_cutout3_lamp"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Take 1 of 8 (frame 1045): sh010_nb3_f1045_layers_A_background.png. 8 layers of frame 1045 in <OUT>/out (2 sets): background, cutout1_ball, cutout2_mask, cutout3_lamp. They are stacked with Merges, connected to nothing else. Gemini said: Here you go. Previous and Next show each layer."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b",
+     "image/png 800x600 cf650a7ecf64",
+     "image/png 800x600 59bcb7440cc8"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "Split image 1 into 4 separate raster layers and return them as 4 separate images, in back-to-front order, each one the full canvas with everything at its original position and scale. Layer 1: the opaque background, with the items below removed and the area behind them, including their shadows and reflections, filled in with what would naturally be there. Each following layer: only that item, on a transparent background, cut out of image 1 exactly as it is: the same pixels, reflections, lighting, color and grain. Do not redraw, clean up or add any detail. Items: (2) the ball, which is inside the white area of the mask in image 2; (3) the object inside the white area of the mask in image 3; (4) a lamp. Images 2 to 3 are black-and-white masks for image 1, used only to point out items; do not return them."
+   },
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b",
+     "image/png 800x600 cf650a7ecf64",
+     "image/png 800x600 59bcb7440cc8"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "Split image 1 into 4 separate raster layers and return them as 4 separate images, in back-to-front order, each one the full canvas with everything at its original position and scale. Layer 1: the opaque background, with the items below removed and the area behind them, including their shadows and reflections, filled in with what would naturally be there. Each following layer: only that item, on a transparent background, cut out of image 1 exactly as it is: the same pixels, reflections, lighting, color and grain. Do not redraw, clean up or add any detail. Items: (2) the ball, which is inside the white area of the mask in image 2; (3) the object inside the white area of the mask in image 3; (4) a lamp. Images 2 to 3 are black-and-white masks for image 1, used only to point out items; do not return them."
+   }
+  ]
+ },
+ "node new": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 4,
+     "NBPrompt": "a cat",
+     "NBRoom": 35,
+     "NBVariations": 2,
+     "ToAlpha": 8
+    },
+    "NB_Loader": {
+     "Clip": "<OUT>/out/sh010_nb3_new_A.png",
+     "Clip1.PNGFormat.PostMultiply": 0,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "MissingFrames": 0,
+     "PostMultiplyByAlpha": 0
+    },
+    "NB_Out": {
+     "Mix": 1.0
+    },
+    "NB_Resize": {
+     "Height": 48,
+     "UseFrameFormatSettings": 0,
+     "Width": 64
+    },
+    "NB_Uncrop": {
+     "KeepCentered": 0,
+     "XOffset": 0,
+     "XSize": 64,
+     "YOffset": 0,
+     "YSize": 48
+    }
+   },
+   "takes": [
+    [
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_new_A.png",
+      "cutout": false,
+      "file": "sh010_nb3_new_A.png",
+      "frame": null,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       64,
+       48
+      ],
+      "sent": [
+       64,
+       48
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_new_B.png",
+      "cutout": false,
+      "file": "sh010_nb3_new_B.png",
+      "frame": null,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       64,
+       48
+      ],
+      "sent": [
+       64,
+       48
+      ]
+     },
+     {
+      "alpha_from_input": false,
+      "clip": "<OUT>/out/sh010_nb3_new_C.png",
+      "cutout": false,
+      "file": "sh010_nb3_new_C.png",
+      "frame": null,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       0,
+       0
+      ],
+      "plate": [
+       64,
+       48
+      ],
+      "sent": [
+       64,
+       48
+      ]
+     }
+    ],
+    0
+   ]
+  },
+  "files": [
+   "out/sh010_nb3_new_A.png",
+   "out/sh010_nb3_new_B.png",
+   "out/sh010_nb3_new_C.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     10.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_new_A.png",
+     "Comments": "a cat",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_new_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     13.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_new_B.png",
+     "Comments": "a cat",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_new_B",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     16.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_new_C.png",
+     "Comments": "a cat",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_new_C",
+    "type": "Loader",
+    "wires": {}
+   }
+  ],
+  "result": [
+   true,
+   "Take 1 of 3 (new image): sh010_nb3_new_A.png. 3 new takes in <OUT>/out. Previous and Next switch takes. It is 64x48, as generated (the comp is 800x600). Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [],
+    "model": "gemini-nano-banana-3",
+    "text": "a cat"
+   },
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [],
+    "model": "gemini-nano-banana-3",
+    "text": "a cat"
+   },
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [],
+    "model": "gemini-nano-banana-3",
+    "text": "a cat"
+   }
+  ]
+ },
+ "node outpaint": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 4,
+     "NBPrompt": "more sky",
+     "NBRoom": 10,
+     "ToAlpha": 3
+    },
+    "NB_Loader": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_outpaint_A.png",
+     "Clip1.PNGFormat.PostMultiply": 0,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "MissingFrames": 0,
+     "PostMultiplyByAlpha": 0
+    },
+    "NB_Out": {
+     "Mix": 1.0
+    },
+    "NB_Resize": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 405
+    },
+    "NB_Uncrop": {
+     "KeepCentered": 0,
+     "XOffset": -395,
+     "XSize": 800,
+     "YOffset": 0,
+     "YSize": 600
+    }
+   },
+   "takes": [
+    [
+     {
+      "alpha_from_input": true,
+      "clip": "<OUT>/out/sh010_nb3_f1045_outpaint_A.png",
+      "cutout": false,
+      "file": "sh010_nb3_f1045_outpaint_A.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       395,
+       0
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       405,
+       600
+      ]
+     }
+    ],
+    0
+   ]
+  },
+  "files": [
+   "out/sh010_nb3_f1045_outpaint_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     10,
+     7
+    ],
+    "inputs": {},
+    "name": "Masked",
+    "type": "MatteControl",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     10.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_outpaint_A.png",
+     "Comments": "more sky",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_outpaint_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     6.5,
+     10.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 405
+    },
+    "name": "Resize_NB3_f1045_outpaint_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_outpaint_A"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     10.5
+    ],
+    "inputs": {
+     "KeepCentered": 0,
+     "XOffset": -395,
+     "XSize": 800,
+     "YOffset": 0,
+     "YSize": 600
+    },
+    "name": "Crop_Uncrop_NB3_f1045_outpaint_A",
+    "type": "Crop",
+    "wires": {
+     "Input": "Resize_NB3_f1045_outpaint_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Take 1 of 1 (frame 1045): sh010_nb3_f1045_outpaint_A.png. 1 new take in <OUT>/out. Gemini returned 64x48, a different shape from the 405x600 sent, so it is stretched by about 98%. Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 405x600 29176bd7a2e6",
+     "image/png 405x600 09116b8b7495"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "more sky\n\nThe image has black areas where the picture has been extended. Fill the black areas with a natural continuation of the scene, matching the perspective, lighting, colour, texture and grain of the existing picture. Keep the existing picture exactly the same. Do not add any new text or marks.\n\nImage 2 is a black-and-white mask for image 1. Make the change only inside the white area of the mask and keep everything outside it exactly the same. Return only the edited image 1."
+   }
+  ]
+ },
+ "node references": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 4,
+     "NBPrompt": "like image 3",
+     "NBRoom": 35,
+     "ToAlpha": 3
+    },
+    "NB_Loader": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_inpaint_A.png",
+     "Clip1.PNGFormat.PostMultiply": 0,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "MissingFrames": 0,
+     "PostMultiplyByAlpha": 0
+    },
+    "NB_Out": {
+     "Mix": 1.0
+    },
+    "NB_Resize": {
+     "Height": 512,
+     "UseFrameFormatSettings": 0,
+     "Width": 512
+    },
+    "NB_Uncrop": {
+     "KeepCentered": 0,
+     "XOffset": -86,
+     "XSize": 800,
+     "YOffset": -88,
+     "YSize": 600
+    }
+   },
+   "takes": [
+    [
+     {
+      "alpha_from_input": true,
+      "clip": "<OUT>/out/sh010_nb3_f1045_inpaint_A.png",
+      "cutout": false,
+      "file": "sh010_nb3_f1045_inpaint_A.png",
+      "frame": 1045,
+      "model": "gemini-nano-banana-3",
+      "offset": [
+       86,
+       88
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       512,
+       512
+      ]
+     }
+    ],
+    0
+   ]
+  },
+  "files": [
+   "out/sh010_nb3_f1045_inpaint_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     1,
+     1
+    ],
+    "inputs": {},
+    "name": "Big",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     7
+    ],
+    "inputs": {},
+    "name": "Masked",
+    "type": "MatteControl",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     10.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_inpaint_A.png",
+     "Comments": "like image 3",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_inpaint_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     6.5,
+     10.5
+    ],
+    "inputs": {
+     "Height": 512,
+     "UseFrameFormatSettings": 0,
+     "Width": 512
+    },
+    "name": "Resize_NB3_f1045_inpaint_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_inpaint_A"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     10.5
+    ],
+    "inputs": {
+     "KeepCentered": 0,
+     "XOffset": -86,
+     "XSize": 800,
+     "YOffset": -88,
+     "YSize": 600
+    },
+    "name": "Crop_Uncrop_NB3_f1045_inpaint_A",
+    "type": "Crop",
+    "wires": {
+     "Input": "Resize_NB3_f1045_inpaint_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Take 1 of 1 (frame 1045): sh010_nb3_f1045_inpaint_A.png. 1 new take in <OUT>/out. Gemini returned 64x48, a different shape from the 512x512 sent, so it is stretched by about 33%. Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "1:1"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 512x512 07796265eea4",
+     "image/png 512x512 7f88171d2d2f",
+     "image/jpeg 800x600 f1054e5ba92b",
+     "image/jpeg 2048x1024 9d32ef3eccf2"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "like image 3\n\nImage 2 is a black-and-white mask for image 1. Make the change only inside the white area of the mask and keep everything outside it exactly the same. Return only the edited image 1.\n\nImages 3 and 4 are reference images. Use them only as the prompt describes; do not copy their framing."
+   }
+  ]
+ },
+ "node refuses empty alpha": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 4,
+     "NBPrompt": "",
+     "NBRoom": 35
+    }
+   },
+   "takes": [
+    [],
+    0
+   ]
+  },
+  "files": [],
+  "nodes": [
+   {
+    "at": [
+     10,
+     7
+    ],
+    "inputs": {},
+    "name": "Masked",
+    "type": "MatteControl",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   }
+  ],
+  "result": [
+   false,
+   "The Image input's alpha is black everywhere on this frame. Put your mask in its alpha (white where Nano Banana may change things), or give it a white alpha to edit the whole frame."
+  ],
+  "sent": []
+ },
+ "node refuses no mask": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 4,
+     "NBPrompt": "",
+     "NBRoom": 35
+    }
+   },
+   "takes": [
+    [],
+    0
+   ]
+  },
+  "files": [],
+  "nodes": [
+   {
+    "at": [
+     10,
+     7
+    ],
+    "inputs": {},
+    "name": "Masked",
+    "type": "MatteControl",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   }
+  ],
+  "result": [
+   false,
+   "The Image input's alpha is white everywhere, so there is no mask: type what you want changed, or put a mask in the alpha."
+  ],
+  "sent": []
+ },
+ "node refuses no prompt": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 4,
+     "NBPrompt": "",
+     "NBRoom": 35
+    }
+   },
+   "takes": [
+    [],
+    0
+   ]
+  },
+  "files": [],
+  "nodes": [
+   {
+    "at": [
+     10,
+     7
+    ],
+    "inputs": {},
+    "name": "Masked",
+    "type": "MatteControl",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   }
+  ],
+  "result": [
+   false,
+   "Nothing is connected to Image, so this makes a new image: type a prompt first."
+  ],
+  "sent": []
+ },
+ "node refuses size": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 0,
+     "NBPrompt": "",
+     "NBRoom": 35,
+     "NBSize": 6
+    }
+   },
+   "takes": [
+    [],
+    0
+   ]
+  },
+  "files": [],
+  "nodes": [
+   {
+    "at": [
+     10,
+     7
+    ],
+    "inputs": {},
+    "name": "Masked",
+    "type": "MatteControl",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   }
+  ],
+  "result": [
+   false,
+   "Nano Banana 2 does not make 8K images: Size 8K is only for Nano Banana 3. Choose Default or 512, 1K, 2K, 4K."
+  ],
+  "sent": []
+ },
+ "replies": [
+  [
+   "(None, None, '', 'unexpected reply from Gemini')",
+   "([], '', 'unexpected reply from Gemini')"
+  ],
+  [
+   "(None, None, '', 'Gemini returned an error: no')",
+   "([], '', 'Gemini returned an error: no')"
+  ],
+  [
+   "(None, None, '', 'Gemini returned an error: bad')",
+   "([], '', 'Gemini returned an error: bad')"
+  ],
+  [
+   "(None, None, '', 'Gemini sent no result')",
+   "([], '', 'Gemini sent no result')"
+  ],
+  [
+   "(None, None, '', 'the prompt or frame was blocked (S)')",
+   "([], '', 'the prompt or frame was blocked (S)')"
+  ],
+  [
+   "(None, None, 'hi', 'no image in the reply. Gemini said: hi')",
+   "([], 'hi', 'no image in the reply. Gemini said: hi')"
+  ],
+  [
+   "(None, None, '', 'SAFETY')",
+   "([], '', 'SAFETY')"
+  ],
+  [
+   "(b'one', 'image/png', 'note', '')",
+   "([(b'one', 'image/png'), (b'two', 'image/jpeg')], 'note', '')"
+  ]
+ ],
+ "requests": [
+  {
+   "contents": [
+    {
+     "parts": [
+      {
+       "text": "p"
+      }
+     ]
+    }
+   ],
+   "generationConfig": {
+    "responseFormat": {
+     "image": {
+      "mimeType": "IMAGE_PNG"
+     }
+    },
+    "responseModalities": [
+     "TEXT",
+     "IMAGE"
+    ]
+   }
+  },
+  {
+   "contents": [
+    {
+     "parts": [
+      {
+       "text": "p"
+      },
+      {
+       "inline_data": {
+        "data": "YWJj",
+        "mime_type": "image/png"
+       }
+      },
+      {
+       "inline_data": {
+        "data": "ZA==",
+        "mime_type": "image/jpeg"
+       }
+      }
+     ]
+    }
+   ],
+   "generationConfig": {
+    "imageConfig": {
+     "aspectRatio": "16:9",
+     "imageSize": "2K"
+    },
+    "responseFormat": {
+     "image": {
+      "mimeType": "IMAGE_PNG"
+     }
+    },
+    "responseModalities": [
+     "TEXT",
+     "IMAGE"
+    ]
+   }
+  }
+ ],
+ "sizes": {
+  "aspect": [
+   "16:9",
+   "4:5",
+   "1:1",
+   "16:9",
+   null,
+   null
+  ],
+  "exact": [
+   [
+    1920,
+    1080
+   ],
+   [
+    1024,
+    1276
+   ],
+   [
+    2032,
+    2048
+   ],
+   [
+    2048,
+    1152
+   ],
+   [
+    51,
+    2048
+   ],
+   [
+    0,
+    5
+   ]
+  ],
+  "labels": {
+   "gemini-3-pro-image": [
+    "Default (the model chooses, about 1K)",
+    "1K (1376 x 768 at 16:9)",
+    "2K (2752 x 1536 at 16:9)",
+    "4K (5504 x 3072 at 16:9)"
+   ],
+   "gemini-3.1-flash-image": [
+    "Default (the model chooses, about 1K)",
+    "512 (688 x 384 at 16:9)",
+    "1K (1376 x 768 at 16:9)",
+    "2K (2752 x 1536 at 16:9)",
+    "4K (5504 x 3072 at 16:9)"
+   ],
+   "gemini-3.1-flash-lite-image": [
+    "Default (the model chooses, about 1K)",
+    "1K (1376 x 768 at 16:9)"
+   ],
+   "gemini-nano-banana-2.1": [
+    "Default (the model chooses, about 1K)",
+    "512 (688 x 384 at 16:9)",
+    "1K (1376 x 768 at 16:9)",
+    "2K (2752 x 1536 at 16:9)",
+    "4K (5504 x 3072 at 16:9)"
+   ],
+   "gemini-nano-banana-3": [
+    "Default (the model chooses, about 1K)",
+    "Exact: the size sent (comp size for a new image)",
+    "1K (1344 x 756 at 16:9)",
+    "2K (2720 x 1530 at 16:9)",
+    "4K (5440 x 3060 at 16:9)",
+    "8K (10880 x 6120 at 16:9)"
+   ]
+  },
+  "models": [
+   [
+    "Nano Banana 2 (balanced)",
+    "gemini-3.1-flash-image"
+   ],
+   [
+    "Nano Banana Pro (best quality)",
+    "gemini-3-pro-image"
+   ],
+   [
+    "Nano Banana 2 Lite (fastest)",
+    "gemini-3.1-flash-lite-image"
+   ],
+   [
+    "Nano Banana 2.1",
+    "gemini-nano-banana-2.1"
+   ],
+   [
+    "Nano Banana 3 (newest)",
+    "gemini-nano-banana-3"
+   ]
+  ],
+  "new": [
+   "It is 2048x1152, as generated (the comp is 3840x2160). Nano Banana 3 makes Exact sizes only up to 2048 pixels a side; choose 4K or 8K for a bigger image.",
+   ""
+  ],
+  "note": [
+   "",
+   "",
+   "Nano Banana 3 makes Exact sizes only up to 2048 pixels a side, so the 3840x3870 image was asked for at 2032x2048 and resized back up; choose 4K or 8K for more detail.",
+   "",
+   "Nano Banana 3 makes Exact sizes only up to 2048 pixels a side, so the 100x4000 image was asked for at 51x2048 and resized back up; choose 4K or 8K for more detail.",
+   ""
+  ],
+  "request": [
+   [
+    null,
+    false
+   ],
+   [
+    "1920x1080",
+    true
+   ],
+   [
+    "2K",
+    false
+   ],
+   [
+    null,
+    false
+   ],
+   [
+    null,
+    false
+   ]
+  ],
+  "request_unknown": [
+   null,
+   false
+  ],
+  "tags": {
+   "gemini-3-pro-image": [
+    "nbpro",
+    "NBPro"
+   ],
+   "gemini-3.1-flash-image": [
+    "nb2",
+    "NB2"
+   ],
+   "gemini-3.1-flash-lite-image": [
+    "nb2lite",
+    "NB2Lite"
+   ],
+   "gemini-nano-banana-2.1": [
+    "nb21",
+    "NB21"
+   ],
+   "gemini-nano-banana-3": [
+    "nb3",
+    "NB3"
+   ],
+   "other": [
+    "nb",
+    "NB"
+   ]
+  }
+ },
+ "window crop": {
+  "extra": false,
+  "files": [
+   "out/sh010_nb3_f1045_edit_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     11,
+     5
+    ],
+    "inputs": {
+     "KeepCentered": 0,
+     "XOffset": 100,
+     "XSize": 400,
+     "YOffset": 50,
+     "YSize": 300
+    },
+    "name": "Crop1",
+    "type": "Crop",
+    "wires": {
+     "Input": "Plate"
+    }
+   },
+   {
+    "at": [
+     6.0,
+     8.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_edit_A.png",
+     "Comments": "make it blue",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_edit_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     7.5,
+     8.5
+    ],
+    "inputs": {
+     "Height": 300,
+     "UseFrameFormatSettings": 0,
+     "Width": 400
+    },
+    "name": "Resize_NB3_f1045_edit_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_edit_A"
+    }
+   },
+   {
+    "at": [
+     9.0,
+     8.5
+    ],
+    "inputs": {
+     "KeepCentered": 0,
+     "XOffset": -100,
+     "XSize": 800,
+     "YOffset": -50,
+     "YSize": 600
+    },
+    "name": "Crop_Uncrop_NB3_f1045_edit_A",
+    "type": "Crop",
+    "wires": {
+     "Input": "Resize_NB3_f1045_edit_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Saved 1 image in <OUT>/out (frame 1045, from node 'Crop1') and added the Loader Loader_NB3_f1045_edit_A. Each one has a Resize to 400x300 and an Uncrop to 800x600 (plate size 800x600 from the Crop node's input). Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 400x300 30c6bdb2acff"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "make it blue"
+   }
+  ]
+ },
+ "window edit": {
+  "extra": false,
+  "files": [
+   "out/sh010_nb2_f1045_edit_A.png",
+   "out/sh010_nb2_f1045_edit_B.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     6.5,
+     6.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb2_f1045_edit_A.png",
+     "Comments": "make it blue",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB2_f1045_edit_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     6.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB2_f1045_edit_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB2_f1045_edit_A"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     9.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb2_f1045_edit_B.png",
+     "Comments": "make it blue",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB2_f1045_edit_B",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     9.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB2_f1045_edit_B",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB2_f1045_edit_B"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Saved 2 images in <OUT>/out (frame 1045, from node 'Plate') and added the Loaders Loader_NB2_f1045_edit_A, Loader_NB2_f1045_edit_B. Each one has a Resize to 800x600 (the selected node is not a Crop node, so no Uncrop was added). Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3",
+      "imageSize": "2K"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "model": "gemini-3.1-flash-image",
+    "text": "make it blue\n\nFill any area you change or remove with what would naturally be behind it, matching the surrounding texture, lighting, colour and grain. Keep everything else in the image exactly the same: framing, composition, colours, detail and grain. Do not add any new objects, text or marks."
+   },
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3",
+      "imageSize": "2K"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "model": "gemini-3.1-flash-image",
+    "text": "make it blue\n\nFill any area you change or remove with what would naturally be behind it, matching the surrounding texture, lighting, colour and grain. Keep everything else in the image exactly the same: framing, composition, colours, detail and grain. Do not add any new objects, text or marks."
+   }
+  ]
+ },
+ "window layers": {
+  "extra": false,
+  "files": [
+   "out/sh010_nb3_f1045_layers_A_background.png",
+   "out/sh010_nb3_f1045_layers_A_cutout1_ball.png",
+   "out/sh010_nb3_f1045_layers_A_cutout2_lamp.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     12,
+     7
+    ],
+    "inputs": {},
+    "name": "Polygon1",
+    "type": "PolygonMask",
+    "wires": {}
+   },
+   {
+    "at": [
+     6.5,
+     6.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_A_background.png",
+     "Comments": "a beach",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_A_background",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     6.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_A_background",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_A_background"
+    }
+   },
+   {
+    "at": [
+     2.0,
+     9.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_A_cutout1_ball.png",
+     "Clip1.PNGFormat.PostMultiply": 1,
+     "Comments": "the ball",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "PostMultiplyByAlpha": 0
+    },
+    "name": "Loader_NB3_f1045_A_cutout1_ball",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     3.5,
+     9.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_A_cutout1_ball",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_A_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     5.0,
+     9.5
+    ],
+    "inputs": {
+     "CombineOp": 0,
+     "MatteCombine": 4,
+     "PostMultiplyImage": 1
+    },
+    "name": "MatteControl_NB3_f1045_A_cutout1_ball",
+    "type": "MatteControl",
+    "wires": {
+     "Background": "Plate",
+     "Foreground": "Resize_NB3_f1045_A_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     9.5
+    ],
+    "inputs": {
+     "MaskLow": 0.9,
+     "Mix": 1.0
+    },
+    "name": "Dissolve_Solid_NB3_f1045_A_cutout1_ball",
+    "type": "Dissolve",
+    "wires": {
+     "Background": "Resize_NB3_f1045_A_cutout1_ball",
+     "EffectMask": "Resize_NB3_f1045_A_cutout1_ball",
+     "Foreground": "MatteControl_NB3_f1045_A_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     9.5
+    ],
+    "inputs": {},
+    "name": "Merge1",
+    "type": "Merge",
+    "wires": {
+     "Background": "Resize_NB3_f1045_A_background",
+     "Foreground": "Dissolve_Solid_NB3_f1045_A_cutout1_ball"
+    }
+   },
+   {
+    "at": [
+     2.0,
+     12.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_layers_A_cutout2_lamp.png",
+     "Clip1.PNGFormat.PostMultiply": 1,
+     "Comments": "a lamp",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "PostMultiplyByAlpha": 0
+    },
+    "name": "Loader_NB3_f1045_A_cutout2_lamp",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     3.5,
+     12.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_A_cutout2_lamp",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_A_cutout2_lamp"
+    }
+   },
+   {
+    "at": [
+     5.0,
+     12.5
+    ],
+    "inputs": {
+     "CombineOp": 0,
+     "MatteCombine": 4,
+     "PostMultiplyImage": 1
+    },
+    "name": "MatteControl_NB3_f1045_A_cutout2_lamp",
+    "type": "MatteControl",
+    "wires": {
+     "Background": "Plate",
+     "Foreground": "Resize_NB3_f1045_A_cutout2_lamp"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     12.5
+    ],
+    "inputs": {
+     "MaskLow": 0.9,
+     "Mix": 1.0
+    },
+    "name": "Dissolve_Solid_NB3_f1045_A_cutout2_lamp",
+    "type": "Dissolve",
+    "wires": {
+     "Background": "Resize_NB3_f1045_A_cutout2_lamp",
+     "EffectMask": "Resize_NB3_f1045_A_cutout2_lamp",
+     "Foreground": "MatteControl_NB3_f1045_A_cutout2_lamp"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     12.5
+    ],
+    "inputs": {},
+    "name": "Merge2",
+    "type": "Merge",
+    "wires": {
+     "Background": "Merge1",
+     "Foreground": "Dissolve_Solid_NB3_f1045_A_cutout2_lamp"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "3 layers of frame 1045 in <OUT>/out: background, cutout1_ball, cutout2_lamp. They are stacked with Merges, connected to nothing else. Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b",
+     "image/png 800x600 cf650a7ecf64"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "Split image 1 into 3 separate raster layers and return them as 3 separate images, in back-to-front order, each one the full canvas with everything at its original position and scale. Layer 1: the opaque background, which replaces everything in image 1 that is not one of the items below, such as a green screen, with this new scene: a beach. It fills the whole canvas and none of the items are in it, only the empty scene. Match the light on the items: the same direction, softness, color and contrast. Match the camera that filmed the items: the same height, angle, lens and scale. Put the ground where the items would stand on it. Each following layer: only that item, on a transparent background, cut out of image 1 exactly as it is: the same pixels, reflections, lighting, color and grain. Do not redraw, clean up or add any detail. Below each item also keep the contact shadow it casts on the ground, as soft, semi-transparent black that fades out to fully transparent: only the darkening, with none of the ground's texture, color or light in it. The background layer has no shadows of the items. Items: (2) the ball, which is inside the white area of the mask in image 2; (3) a lamp. Image 2 is a black-and-white mask for image 1, used only to point out items; do not return it."
+   }
+  ]
+ },
+ "window mask": {
+  "extra": true,
+  "files": [
+   "out/sh010_nb3_f1045_inpaint_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     12,
+     7
+    ],
+    "inputs": {},
+    "name": "Polygon1",
+    "type": "PolygonMask",
+    "wires": {}
+   },
+   {
+    "at": [
+     3.5,
+     6.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_inpaint_A.png",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_inpaint_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     6.5
+    ],
+    "inputs": {
+     "Height": 512,
+     "UseFrameFormatSettings": 0,
+     "Width": 512
+    },
+    "name": "Resize_NB3_f1045_inpaint_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_inpaint_A"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     6.5
+    ],
+    "inputs": {
+     "KeepCentered": 0,
+     "XOffset": -86,
+     "XSize": 800,
+     "YOffset": -88,
+     "YSize": 600
+    },
+    "name": "Crop_Uncrop_NB3_f1045_inpaint_A",
+    "type": "Crop",
+    "wires": {
+     "Input": "Resize_NB3_f1045_inpaint_A"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     6.5
+    ],
+    "inputs": {},
+    "name": "Merge1",
+    "type": "Merge",
+    "wires": {
+     "Background": "Plate",
+     "EffectMask": "Polygon1",
+     "Foreground": "Crop_Uncrop_NB3_f1045_inpaint_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate' through mask 'Polygon1') and added the Loader Loader_NB3_f1045_inpaint_A. Each one has a Resize to 512x512, an Uncrop and a Merge over 'Plate' through the mask 'Polygon1' (crop 512x512 at 86, 88 of the 800x600 plate). Note: Gemini returned 64x48, a different shape from the 512x512 sent, so the Resize stretches it by about 33%. Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "1:1"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 512x512 985f639e3e74",
+     "image/png 512x512 7f88171d2d2f"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "Image 2 is a black-and-white mask for image 1. Remove whatever is inside the white area of the mask from image 1 and fill that area with what would naturally be behind it, matching the surrounding texture, lighting, color and grain. Keep everything outside the white area exactly the same. Do not add any new objects, text or marks. Return only the edited image 1."
+   }
+  ]
+ },
+ "window mask prompt": {
+  "extra": true,
+  "files": [
+   "out/sh010_nb3_f1045_inpaint_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     12,
+     7
+    ],
+    "inputs": {},
+    "name": "Polygon1",
+    "type": "PolygonMask",
+    "wires": {}
+   },
+   {
+    "at": [
+     3.5,
+     6.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_inpaint_A.png",
+     "Comments": "a red ball",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_inpaint_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     6.5
+    ],
+    "inputs": {
+     "Height": 512,
+     "UseFrameFormatSettings": 0,
+     "Width": 512
+    },
+    "name": "Resize_NB3_f1045_inpaint_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_inpaint_A"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     6.5
+    ],
+    "inputs": {
+     "KeepCentered": 0,
+     "XOffset": -86,
+     "XSize": 800,
+     "YOffset": -88,
+     "YSize": 600
+    },
+    "name": "Crop_Uncrop_NB3_f1045_inpaint_A",
+    "type": "Crop",
+    "wires": {
+     "Input": "Resize_NB3_f1045_inpaint_A"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     6.5
+    ],
+    "inputs": {},
+    "name": "Merge1",
+    "type": "Merge",
+    "wires": {
+     "Background": "Plate",
+     "EffectMask": "Polygon1",
+     "Foreground": "Crop_Uncrop_NB3_f1045_inpaint_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate' through mask 'Polygon1') and added the Loader Loader_NB3_f1045_inpaint_A. Each one has a Resize to 512x512, an Uncrop and a Merge over 'Plate' through the mask 'Polygon1' (crop 512x512 at 86, 88 of the 800x600 plate). Note: Gemini returned 64x48, a different shape from the 512x512 sent, so the Resize stretches it by about 33%. Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "imageSize": "1024x1024"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 512x512 985f639e3e74",
+     "image/png 512x512 7f88171d2d2f"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "a red ball\n\nImage 2 is a black-and-white mask for image 1. Make the change only inside the white area of the mask and keep everything outside it exactly the same. Return only the edited image 1."
+   }
+  ]
+ },
+ "window new": {
+  "extra": false,
+  "files": [
+   "out/sh010_nb3_new_A.png",
+   "out/sh010_nb3_new_B.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     -32768,
+     -32768
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_new_A.png",
+     "Comments": "a cat",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_new_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     -32768,
+     -32768
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_new_B.png",
+     "Comments": "a cat",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_new_B",
+    "type": "Loader",
+    "wires": {}
+   }
+  ],
+  "result": [
+   true,
+   "Saved 2 new images in <OUT>/out and added the Loaders Loader_NB3_new_A, Loader_NB3_new_B. It is 64x48, as generated (the comp is 800x600). Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "imageSize": "1365x1024"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [],
+    "model": "gemini-nano-banana-3",
+    "text": "a cat"
+   },
+   {
+    "config": {
+     "imageConfig": {
+      "imageSize": "1365x1024"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [],
+    "model": "gemini-nano-banana-3",
+    "text": "a cat"
+   }
+  ]
+ },
+ "window one fails": {
+  "extra": true,
+  "files": [
+   "out/sh010_nb3_f1045_edit_B.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     6.5,
+     9.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_edit_B.png",
+     "Comments": "x",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_edit_B",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     9.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_edit_B",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_edit_B"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate') and added the Loader Loader_NB3_f1045_edit_B. Each one has a Resize to 800x600 (the selected node is not a Crop node, so no Uncrop was added). Problems: variation 1: Gemini: the request failed: test. Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "x\n\nFill any area you change or remove with what would naturally be behind it, matching the surrounding texture, lighting, colour and grain. Keep everything else in the image exactly the same: framing, composition, colours, detail and grain. Do not add any new objects, text or marks."
+   },
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "x\n\nFill any area you change or remove with what would naturally be behind it, matching the surrounding texture, lighting, colour and grain. Keep everything else in the image exactly the same: framing, composition, colours, detail and grain. Do not add any new objects, text or marks."
+   }
+  ]
+ },
+ "window outpaint": {
+  "extra": false,
+  "files": [
+   "out/sh010_nb3_f1045_outpaint_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     6.5,
+     6.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_nb3_f1045_outpaint_A.png",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_outpaint_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     6.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_outpaint_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_outpaint_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate') and added the Loader Loader_NB3_f1045_outpaint_A. Each one has a Resize to 800x600 (the selected node is not a Crop node, so no Uncrop was added). Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "The image has black areas where the picture has been extended. Fill the black areas with a natural continuation of the scene, matching the perspective, lighting, colour, texture and grain of the existing picture. Keep the existing picture exactly the same. Do not add any new text or marks."
+   }
+  ]
+ },
+ "window refusals": [
+  [
+   false,
+   "Describe the image you want first."
+  ],
+  [
+   false,
+   "Type what you want changed first (Mode is \"Prompt only\"; with Mode \"Fill mask\" a mask node, or an outpaint's black areas, need no prompt)."
+  ],
+  [
+   false,
+   "Click the node whose output you want to edit first."
+  ],
+  [
+   false,
+   "Click the node whose frame you want to split first."
+  ],
+  [
+   false,
+   "Only Nano Banana 3 makes layers: choose it under Model."
+  ]
+ ],
+ "window resolve": {
+  "extra": false,
+  "files": [
+   "VFX/Nano Banana/NYC_sh010_nb3_f1045_edit_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     6.5,
+     6.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/VFX/Nano Banana/NYC_sh010_nb3_f1045_edit_A.png",
+     "Comments": "x",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_NB3_f1045_edit_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     8.0,
+     6.5
+    ],
+    "inputs": {
+     "Height": 600,
+     "UseFrameFormatSettings": 0,
+     "Width": 800
+    },
+    "name": "Resize_NB3_f1045_edit_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_NB3_f1045_edit_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Saved 1 image in <OUT>/VFX/Nano Banana (frame 1045, from node 'Plate') and added the Loader Loader_NB3_f1045_edit_A. Each one has a Resize to 800x600 (the selected node is not a Crop node, so no Uncrop was added). Also in the media pool bin 05 FINISHING > VFX > Nano Banana (tagged sRGB). Gemini said: Here you go."
+  ],
+  "sent": [
+   {
+    "config": {
+     "imageConfig": {
+      "aspectRatio": "4:3"
+     },
+     "responseFormat": {
+      "image": {
+       "mimeType": "IMAGE_PNG"
+      }
+     },
+     "responseModalities": [
+      "TEXT",
+      "IMAGE"
+     ]
+    },
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "model": "gemini-nano-banana-3",
+    "text": "x\n\nFill any area you change or remove with what would naturally be behind it, matching the surrounding texture, lighting, colour and grain. Keep everything else in the image exactly the same: framing, composition, colours, detail and grain. Do not add any new objects, text or marks."
+   }
+  ]
+ }
+}
