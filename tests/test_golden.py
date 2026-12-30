@@ -153,7 +153,7 @@ class Jobs(GoldenCase):
         self.folder = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.folder)
         self.comp = fake.Comp(self.folder)
-        self.resolve, self.sent, self.fail = None, [], set()
+        self.resolve, self.sent, self.failing = None, [], set()
         patch(self, "load_api_key", lambda typed="": "test-key")
         patch(self, "dismiss_render_dialog", lambda *a, **k: (False, ""))
         patch(self, "call_gemini", self.answer)
@@ -168,7 +168,7 @@ class Jobs(GoldenCase):
                                      + describe(d) for n, d in enumerate(pictures)]})
         if tick:
             tick()
-        if len(self.sent) in self.fail:
+        if len(self.sent) in self.failing:
             return None, "the request failed: test"
         layers = "separate raster layers" in parts[0]["text"]
         count = int(parts[0]["text"].split("into ")[1].split()[0]) if layers else 1
@@ -235,7 +235,7 @@ class Jobs(GoldenCase):
                     layers=["the ball", "a lamp"], background="a beach")
 
     def test_window_one_fails(self):
-        self.fail = {1}
+        self.failing = {1}
         self.window("one fails", [self.plate], prompt="x", variations="2")
 
     def test_window_in_resolve(self):

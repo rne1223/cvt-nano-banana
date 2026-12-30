@@ -1,7 +1,7 @@
 # Nano Banana for Fusion
 
 Edit a frame, remove or replace things, extend a picture, split a shot into layers or make a new image with Google's
-Nano Banana (Gemini image) models, without leaving the Fusion page of DaVinci Resolve or Fusion Studio. On a Mac, or on Windows (new, installed by hand).
+Nano Banana (Gemini image) models, without leaving the Fusion page of DaVinci Resolve or Fusion Studio. On a Mac, or on Windows (new).
 
 From [Creative Video Tips](https://creativevideotips.com), created by Chadwick.
 
@@ -33,7 +33,7 @@ From [Creative Video Tips](https://creativevideotips.com), created by Chadwick.
 
 ## Install
 
-On a Mac (on Windows, install by hand as below):
+On a Mac (for Windows, see below):
 
 1. Quit DaVinci Resolve and Fusion Studio.
 2. Download **NanoBanana-3.35.pkg** from the [latest release](https://github.com/creativevideotips/cvt-nano-banana/releases/latest)
@@ -41,6 +41,9 @@ On a Mac (on Windows, install by hand as below):
    versions of Nano Banana.
 3. Open Resolve or Fusion Studio. In a comp press Shift+Space, type *NanoBanana* and add the node.
 4. Click **Generate**. The first time, a small window asks for your Gemini key.
+
+On Windows, or to install from this repository: quit the apps, then run `python install.py` in its folder. It copies
+everything for each app it finds (`--dry-run` only lists the files).
 
 To install by hand instead, copy the files in this repository into your Fusion folders (`~/Library/Application
 Support/Blackmagic Design/DaVinci Resolve/Fusion` for Resolve, `~/Library/Application Support/Blackmagic Design/Fusion`
@@ -50,10 +53,11 @@ for Fusion Studio; on Windows `%APPDATA%\Blackmagic Design\DaVinci Resolve\Suppo
 | File | Folder |
 | --- | --- |
 | `Scripts/Comp/cvt_nano_banana_v*.py` | `Scripts/Comp` |
+| `Modules/Python/cvt_nano_banana` (the whole folder) | `Modules/Python` |
 | `Macros/*.setting` | `Macros` |
 | `Config/cvt_nano_banana_hotkey_v*.fu` (optional, the Shift+Alt+G hotkey) | `Config` |
 
-The script, the node and the hotkey must be the same version. Restart the app afterwards.
+The script, its `cvt_nano_banana` folder, the node and the hotkey must be the same version. Restart the app afterwards.
 
 ## Your API key stays private
 
