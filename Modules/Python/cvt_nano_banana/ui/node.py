@@ -12,6 +12,8 @@ from .common import (
 from ..workflow import Cancelled
 
 NODE_WORDINGS = ["fill", "none", "layers"]  # the node's Mode list, in its order (read by label first)
+POLL_MS = 200      # how often the progress window looks at the request
+POLL_SHARE = 0.15  # seconds of each look given to the request's thread; the rest is for the window
 
 
 def wording_from_label(label):
@@ -66,7 +68,7 @@ def node_values(parts, settings):
 
 
 def ask_in_thread(shared, model, key, body, count):
-    """Send the requests one after another on a thread (curl only: no Fusion calls), so the window
+    """Send the requests one after another on a thread (no Fusion calls in it), so the window
     stays live. Progress, replies and "finished" go into `shared`; shared["cancel"] stops them."""
     def work():
         try:
@@ -121,7 +123,7 @@ def node_progress_window(fusion, bmd, job):
     shared = {"cancel": False, "finished": False, "replies": [], "fraction": 0.06, "text": ""}
     state = {"started": False, "done": False, "gen": None,
              "result": (False, "Cancelled: nothing was changed.")}
-    poll = ui.Timer({"ID": "NBPoll", "Interval": 200, "SingleShot": False})
+    poll = ui.Timer({"ID": "NBPoll", "Interval": POLL_MS, "SingleShot": False})
 
     def progress(fraction, text):
         itm["Detail"].Text = "%s\n%s" % (progress_squares(fraction), text)
@@ -173,6 +175,10 @@ def node_progress_window(fusion, bmd, job):
         elif who == "NBPoll" and not state["done"]:
             if shared["text"]:
                 progress(shared["fraction"], shared["text"] if not shared["cancel"] else "Cancelling ...")
+            if not shared["finished"]:
+                # Fusion's loop keeps Python to itself between events, so the request's thread runs only
+                # while this handler sleeps. Without it a big reply is read so slowly that it times out.
+                time.sleep(POLL_SHARE)
             if shared["finished"]:
                 poll.Stop()
                 advance(list(shared["replies"]))

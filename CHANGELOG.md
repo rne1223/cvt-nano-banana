@@ -7,6 +7,8 @@ Newest first. The script, the Nano Banana node and the hotkey share one version 
 
 - Windows support: the request goes out with Python's urllib instead of curl, the key is kept in Windows
   Credential Manager, and drive-letter and network folders work. The Mac still uses curl and the Keychain.
+- **Node:** Fixed on Windows: the node timed out waiting for Gemini, because its progress window left the
+  request almost no time to run.
 - A key with characters a Gemini key never has is no longer written to the fallback key file (both systems).
 - The script is split into the `cvt_nano_banana` package (`Modules/Python`), started by a small launcher in
   `Scripts/Comp`. Both must be installed.
