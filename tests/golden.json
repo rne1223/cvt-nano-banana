@@ -3107,7 +3107,7 @@
   ],
   "result": [
    true,
-   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate' through mask 'Polygon1') and added the Loader Loader_NB3_f1045_inpaint_A. Each one has a Resize to 512x512, an Uncrop and a Merge over 'Plate' through the mask 'Polygon1' (crop 512x512 at 86, 88 of the 800x600 plate). Note: Gemini returned 64x48, a different shape from the 512x512 sent, so the Resize stretches it by about 33%. Gemini said: Here you go."
+   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate' through mask 'Polygon1') and added the Loader Loader_NB3_f1045_inpaint_A. Each one has a Resize to 512x512, an Uncrop and a Merge over 'Plate' through the mask 'Polygon1' (crop 512x512 at 86, 88 of the 800x600 plate). Note: Gemini returned 64x48, a different shape from the 512x512 sent, so it is stretched by about 33%. Gemini said: Here you go."
   ],
   "sent": [
    {
@@ -3219,7 +3219,7 @@
   ],
   "result": [
    true,
-   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate' through mask 'Polygon1') and added the Loader Loader_NB3_f1045_inpaint_A. Each one has a Resize to 512x512, an Uncrop and a Merge over 'Plate' through the mask 'Polygon1' (crop 512x512 at 86, 88 of the 800x600 plate). Note: Gemini returned 64x48, a different shape from the 512x512 sent, so the Resize stretches it by about 33%. Gemini said: Here you go."
+   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate' through mask 'Polygon1') and added the Loader Loader_NB3_f1045_inpaint_A. Each one has a Resize to 512x512, an Uncrop and a Merge over 'Plate' through the mask 'Polygon1' (crop 512x512 at 86, 88 of the 800x600 plate). Note: Gemini returned 64x48, a different shape from the 512x512 sent, so it is stretched by about 33%. Gemini said: Here you go."
   ],
   "sent": [
    {
@@ -3292,7 +3292,7 @@
   ],
   "result": [
    true,
-   "Saved 2 new images in <OUT>/out and added the Loaders Loader_NB3_new_A, Loader_NB3_new_B. It is 64x48, as generated (the comp is 800x600). Gemini said: Here you go."
+   "Saved 2 new images in <OUT>/out and added the Loaders Loader_NB3_new_A, Loader_NB3_new_B. Note: It is 64x48, as generated (the comp is 800x600). Gemini said: Here you go."
   ],
   "sent": [
    {
@@ -3378,7 +3378,7 @@
   ],
   "result": [
    true,
-   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate') and added the Loader Loader_NB3_f1045_edit_B. Each one has a Resize to 800x600 (the selected node is not a Crop node, so no Uncrop was added). Problems: variation 1: Gemini: the request failed: test. Gemini said: Here you go."
+   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate') and added the Loader Loader_NB3_f1045_edit_B. Each one has a Resize to 800x600 (the selected node is not a Crop node, so no Uncrop was added). Problems: image 1: the request failed: test. Gemini said: Here you go."
   ],
   "sent": [
    {

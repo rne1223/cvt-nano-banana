@@ -15,6 +15,7 @@ from .common import (
     BIG_DONE_STYLE, BIG_FAIL_STYLE, BIG_WARNING_STYLE, HEADING_STYLE, HINT_STYLE, WARNING_STYLE,
     WINDOW_STYLE, WindowLoop, button_divider, progress_squares, section_heading, ui_dispatcher, window_title)
 from ..workflow import edit_current_frame
+from .job import JobRunner
 
 WINDOW_HEIGHT = 860  # measured in Resolve; the window opens at its real height
 
@@ -232,8 +233,18 @@ def show_window(fusion, comp, bmd, settings):
             "key": itm["Key"].Text,
         }
 
+    state = {"done": False, "closing": False, "values": None}
+
     def on_close(ev):
-        loop.exit()
+        """Cancel, or the window's own close button."""
+        if runner.running:
+            runner.cancel()
+        else:
+            loop.exit()
+
+    def on_window_close(ev):
+        state["closing"] = True  # a running job is stopped first
+        on_close(ev)
 
     def on_browse(ev):
         start = real_path(fusion, itm["OutDir"].Text)
@@ -241,7 +252,9 @@ def show_window(fusion, comp, bmd, settings):
         if chosen:
             itm["OutDir"].Text = str(chosen)
 
-    state = {"done": False}
+    def progress(fraction, text):
+        itm["Detail"].Text = ("%s\n%s\nPlease wait until this window says DONE."
+                              % (progress_squares(fraction), text))
 
     def on_generate(ev):
         if state["done"]:  # the teal button says Close after a finished run
@@ -260,21 +273,19 @@ def show_window(fusion, comp, bmd, settings):
         itm["Detail"].StyleSheet = HINT_STYLE
         itm["Generate"].Enabled = False
 
-        def progress(fraction, text):
-            itm["Detail"].Text = ("%s\n%s\nPlease wait until this window says DONE."
-                                  % (progress_squares(fraction), text))
-
         progress(0, "Starting ...")
-        try:
-            fusion.Wait(0.05)
-        except Exception:
-            pass
-        try:
-            ok, message = edit_current_frame(fusion, live_comp(), values, progress)
-        finally:
-            itm["Generate"].Enabled = True
+        state["values"] = values
+        runner.start(lambda progress, cancelled: edit_current_frame(fusion, live_comp(), values, progress,
+                                                                    cancelled))
+
+    def finish(result):
+        """The job started by on_generate has ended."""
+        ok, message = result
+        values = state["values"]
+        itm["Generate"].Enabled = True
         itm["Status"].StyleSheet = BIG_DONE_STYLE if ok else BIG_FAIL_STYLE
-        itm["Status"].Text = "DONE - you can close this window" if ok else "NOTHING WAS ADDED"
+        itm["Status"].Text = ("DONE - you can close this window" if ok else
+                              "CANCELLED" if message.startswith("Cancelled") else "NOTHING WAS ADDED")
         itm["Detail"].StyleSheet = HINT_STYLE if ok else WARNING_STYLE
         itm["Detail"].Text = message
         print("%s: %s" % (SCRIPT_TITLE, message))
@@ -282,9 +293,12 @@ def show_window(fusion, comp, bmd, settings):
         settings.update({k: values[k] for k in ("prompt", "mode", "model", "size", "variations", "add_resize", "auto_close", "wording",
                                              "plate_pixels", "shadows", "layers", "background", "output_dir")})
         save_settings(settings)
+        if state["closing"]:
+            loop.exit()
+            return
         if ok and values["auto_close"] and not values.get("_attention"):
             print("%s: closing the window (Close this window when done is ticked)." % SCRIPT_TITLE)
-            on_close(ev)
+            loop.exit()
             return
         if ok:
             # Something has changed, so Cancel would promise too much: the teal button is now Close.
@@ -294,7 +308,7 @@ def show_window(fusion, comp, bmd, settings):
 
     def on_edit(ev):
         """The prompt or an option changed after a finished run: Generate may be used again."""
-        if state["done"]:
+        if state["done"] and not runner.running:
             state["done"] = False
             itm["Generate"].Enabled = True
             itm["Generate"].Text = "Generate"
@@ -319,11 +333,13 @@ def show_window(fusion, comp, bmd, settings):
     win.On.Mode.CurrentIndexChanged = on_mode
     win.On.Wording.CurrentIndexChanged = on_mode
     show_nodes()
-    win.On.Main.Close = on_close
+    runner = JobRunner(ui, disp, progress, finish)
+    win.On.Main.Close = on_window_close
     win.On.Cancel.Clicked = on_close
     win.On.Browse.Clicked = on_browse
     win.On.Generate.Clicked = on_generate
 
     win.Show()
     loop.run(win)
+    runner.stop()
     win.Hide()

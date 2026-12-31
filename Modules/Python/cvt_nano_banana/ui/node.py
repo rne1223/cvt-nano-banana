@@ -1,21 +1,15 @@
 """The Nano Banana node's controls and its progress window."""
 
-import threading
-import time
-
 from ..imaging import MASK_PAD
 from ..platform.desktop import centered_geometry
-from ..providers.base import ImageResult
 from ..providers.gemini import SIZES
 from ..providers.registry import MODELS
 from .common import (
     BIG_FAIL_STYLE, BIG_WARNING_STYLE, HINT_STYLE, WARNING_STYLE, WINDOW_STYLE, WindowLoop, button_divider,
     progress_squares, ui_dispatcher, window_title)
-from ..workflow import Cancelled
+from .job import JobRunner
 
 NODE_WORDINGS = ["fill", "none", "layers"]  # the node's Mode list, in its order (read by label first)
-POLL_MS = 200      # how often the progress window looks at the request
-POLL_SHARE = 0.15  # seconds of each look given to the request's thread; the rest is for the window
 
 
 def wording_from_label(label):
@@ -69,36 +63,6 @@ def node_values(parts, settings):
     return values
 
 
-def ask_in_thread(shared, provider, key, request, count):
-    """Send the requests one after another on a thread (no Fusion calls in it), so the window
-    stays live. Progress, replies and "finished" go into `shared`; shared["cancel"] stops them."""
-    def work():
-        try:
-            for n in range(1, count + 1):
-                started = time.time()
-
-                def tick(n=n, started=started):
-                    waited = time.time() - started
-                    share = 1 - 1 / (1 + waited / 45.0)
-                    shared["fraction"] = 0.06 + 0.9 * ((n - 1) + share) / count
-                    shared["text"] = "Image %d of %d: waiting for %s (%d s) ..." % (
-                        n, count, provider.name, waited)
-                    time.sleep(0.1)
-                    return not shared["cancel"]
-
-                shared["replies"].append(provider.generate(key, request, tick))
-                if shared["cancel"]:
-                    break
-        except Exception as e:  # reported like a failed request
-            shared["replies"].append(ImageResult(error="the request failed: %s" % e))
-        finally:
-            shared["finished"] = True
-
-    thread = threading.Thread(target=work)
-    thread.daemon = True
-    thread.start()
-
-
 def node_progress_window(fusion, bmd, job):
     """A small window with a progress bar and Cancel while `job(progress, cancelled)` runs (a
     generator, see node_generate). It closes itself when the job went well; otherwise it shows why,
@@ -123,16 +87,13 @@ def node_progress_window(fusion, bmd, job):
         ]),
     ]))
     itm = win.GetItems()
-    shared = {"cancel": False, "finished": False, "replies": [], "fraction": 0.06, "text": ""}
-    state = {"started": False, "done": False, "gen": None,
-             "result": (False, "Cancelled: nothing was changed.")}
-    poll = ui.Timer({"ID": "NBPoll", "Interval": POLL_MS, "SingleShot": False})
+    state = {"result": (False, "Cancelled: nothing was changed.")}
 
     def progress(fraction, text):
         itm["Detail"].Text = "%s\n%s" % (progress_squares(fraction), text)
 
     def finish(result):
-        state["result"], state["done"] = result, True
+        state["result"] = result
         if result[0]:
             loop.exit()
             return
@@ -146,65 +107,19 @@ def node_progress_window(fusion, bmd, job):
         except Exception:
             pass
 
-    def advance(value):
-        """Run the job up to its requests (or to its end)."""
-        try:
-            if state["gen"] is None:
-                state["gen"] = job(progress, lambda: shared["cancel"])
-                request = next(state["gen"])
-            else:
-                request = state["gen"].send(value)
-        except StopIteration as stop:
-            finish(stop.value or (False, "Nothing came back."))
-            return
-        except Cancelled:
-            finish((False, "Cancelled: nothing was changed."))
-            return
-        except Exception as e:  # shown in the window, never lost
-            finish((False, "Something went wrong: %s" % e))
-            return
-        if shared["cancel"]:
-            finish((False, "Cancelled: nothing was changed."))
-            return
-        progress(0.06, "Sending to %s ..." % request[0].name)
-        ask_in_thread(shared, *request)
-        poll.Start()
-
-    def on_timeout(ev):
-        who = ev["who"] if ev else ""
-        if who == "NBStart" and not state["started"]:
-            state["started"] = True
-            advance(None)
-        elif who == "NBPoll" and not state["done"]:
-            if shared["text"]:
-                progress(shared["fraction"], shared["text"] if not shared["cancel"] else "Cancelling ...")
-            if not shared["finished"]:
-                # Fusion's loop keeps Python to itself between events, so the request's thread runs only
-                # while this handler sleeps. Without it a big reply is read so slowly that it times out.
-                time.sleep(POLL_SHARE)
-            if shared["finished"]:
-                poll.Stop()
-                advance(list(shared["replies"]))
+    runner = JobRunner(ui, disp, progress, finish)
 
     def on_close(ev):
-        if state["done"] or not state["started"]:
-            shared["cancel"] = True
-            loop.exit()
+        if runner.running:
+            runner.cancel()
         else:
-            shared["cancel"] = True
-            itm["Detail"].Text = "Cancelling ..."
+            loop.exit()
 
-    start = ui.Timer({"ID": "NBStart", "Interval": 150, "SingleShot": True})
-    disp.On.Timeout = on_timeout  # timers report to the dispatcher, not to the window
     win.On.NBNode.Close = on_close
     win.On.Cancel.Clicked = on_close
     win.Show()
-    start.Start()
-    if not loop.run(win):
-        shared["cancel"] = True  # the window was lost: stop the request
-    try:
-        poll.Stop()
-    except Exception:
-        pass
+    runner.start(job)
+    loop.run(win)
+    runner.stop()
     win.Hide()
     return state["result"]

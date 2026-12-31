@@ -130,7 +130,7 @@ class Helpers(GoldenCase):
         replies = [None, {"error": {"message": "no"}}, {"error": "bad"}, {}, {"promptFeedback": {"blockReason": "S"}},
                    reply({"text": " hi "}), reply(finishReason="SAFETY"), reply({"text": "note"}, image, other)]
         self.check("replies", [[repr(nb.extract_result(r)), repr(nb.extract_images(r))] for r in replies])
-        self.check("more_images", nb.more_images_note(nb.ImageResult(nb.extract_images(replies[-1])[0])))
+        self.assertEqual(len(nb.extract_images(replies[-1])[0]), 2)
 
     def test_png(self):
         data = fake.png(3, 2, [[(1, 2, 3, 4)] * 3, [(5, 6, 7, 8)] * 3], alpha=True)
@@ -198,12 +198,21 @@ class Jobs(GoldenCase):
         self.check(name, {"result": result, "sent": self.sent, "nodes": nodes, "files": files, "extra": extra},
                    self.folder)
 
+    def finish(self, job):
+        """Run a job to its end, as the windows do. Returns its (ok, message)."""
+        try:
+            provider, key, request, count = next(job)
+            job.send([provider.generate(key, request) for _ in range(count)])
+        except StopIteration as stop:
+            return stop.value
+        self.fail("the job did not end")
+
     # --- the script window's jobs ---
 
     def window(self, name, selected, **values):
         self.comp.select(*selected)
         chosen = self.values(**values)
-        result = nb.edit_current_frame(self.fusion(), self.comp, chosen)
+        result = self.finish(nb.edit_current_frame(self.fusion(), self.comp, chosen, lambda f, t: None))
         self.record("window " + name, result, chosen.get("_attention"))
 
     def mask(self, name="Polygon1", box=MASK_BOX):
@@ -248,7 +257,7 @@ class Jobs(GoldenCase):
         self.comp.select()
         fusion = self.fusion()
         self.check("window refusals", [
-            nb.edit_current_frame(fusion, self.comp, self.values(**v)) for v in (
+            self.finish(nb.edit_current_frame(fusion, self.comp, self.values(**v), lambda f, t: None)) for v in (
                 {"mode": "new"}, {"wording": "none"}, {"prompt": "x"}, {"wording": "layers"},
                 {"wording": "layers", "model": NB2})], self.folder)
 
@@ -274,13 +283,7 @@ class Jobs(GoldenCase):
         settings = self.values()
         values = nb.node_values(parts, settings)
         job = nb.node_generate(fusion, self.comp, node, parts, values, lambda f, t: None, lambda: False)
-        try:
-            provider, key, request, count = next(job)
-            replies = [provider.generate(key, request) for _ in range(count)]
-            job.send(replies)
-            self.fail("the job did not end")
-        except StopIteration as stop:
-            result = stop.value
+        result = self.finish(job)
         self.record("node " + name, result, {"takes": nb.read_takes(node), "parts": {
             k: t.inputs for k, t in parts.items() if t.inputs}})
 

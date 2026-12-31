@@ -144,3 +144,24 @@ REFERENCE_NOTE_ONE = ("Image %d is a reference image. Use it only as the prompt 
                       "its framing.")
 REFERENCE_NOTE_MANY = ("Images %s and %d are reference images. Use them only as the prompt describes; do "
                        "not copy their framing.")
+
+
+def edit_prompt(typed, kind, wording, masked=False, references=0):
+    """The typed prompt with the wording that goes with it. `kind` is "new", "edit", "inpaint" or
+    "outpaint"; the pictures are numbered as ImageRequest.pictures() orders them."""
+    if kind == "new":
+        template = ""
+    elif masked:
+        template = (OUTPAINT_TEMPLATE + "\n\n" + MASK_NOTE if kind == "outpaint" else
+                    MASK_TEMPLATE if wording == "fill" and not references else MASK_NOTE)
+    elif kind == "outpaint":
+        template = OUTPAINT_TEMPLATE
+    else:
+        template = next((t for _, k, t in WORDINGS if k == wording), "")
+    if references:
+        first = (kind != "new") + bool(masked) + 1
+        numbers = list(range(first, first + references))
+        note = (REFERENCE_NOTE_MANY % (", ".join(str(n) for n in numbers[:-1]), numbers[-1])
+                if references > 1 else REFERENCE_NOTE_ONE % first)
+        template = (template + "\n\n" + note).strip()
+    return (typed + "\n\n" + template).strip() if template else typed

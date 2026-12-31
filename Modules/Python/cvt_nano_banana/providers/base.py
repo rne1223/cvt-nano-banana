@@ -1,18 +1,23 @@
 """What the rest of the code needs from an image service. Each service is a Provider in its own module,
 listed in registry.py. Nothing outside providers/ knows what a service's requests look like."""
 
+from ..prompts import edit_prompt
+
 
 class ImageRequest(object):
     """One image to make. Pictures are (bytes, mime)."""
 
-    def __init__(self, model, prompt, frame=None, masks=(), references=(), size=None, aspect=None):
+    def __init__(self, model, kind, prompt, frame=None, masks=(), references=(), size=None, aspect=None,
+                 pixels=None):
         self.model = model
+        self.kind = kind                  # "new", "edit", "inpaint", "outpaint" or "layers"
         self.prompt = prompt              # with any wording that goes with it
         self.frame = frame                # the picture to edit, or None for a new image
         self.masks = list(masks)          # white where the picture may change; several only for Layers
         self.references = list(references)
         self.size = size                  # as Provider.request_size gave it, or None
         self.aspect = aspect              # such as "16:9", or None
+        self.pixels = pixels              # (width, height) of the frame, or of the comp for a new image
 
     def pictures(self):
         """Every picture, in the order the prompt's notes number them."""
@@ -52,6 +57,10 @@ class Provider(object):
 
     def size_label(self, model, size):
         return size
+
+    def prompt(self, typed, kind, wording, masked=False, references=0):
+        """The typed prompt with this service's wording added (see prompts.edit_prompt)."""
+        return edit_prompt(typed, kind, wording, masked, references)
 
     def request_size(self, size, sent):
         """(ImageRequest.size for a chosen size, True when the aspect must be left out)."""
