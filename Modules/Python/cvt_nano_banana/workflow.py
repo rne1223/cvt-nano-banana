@@ -19,20 +19,25 @@ from .host.session import host_is_resolve
 from .imaging import MASK_PAD, image_size, nearest_aspect, png_has_alpha
 from .naming import extension_for, file_base, layer_names, next_letters
 from .platform.desktop import dismiss_render_dialog, dismiss_render_dialogs
-from .platform.keystore import load_api_key
 from .prompts import (
     MASK_NOTE, MASK_TEMPLATE, OLD_WORDINGS, OUTPAINT_TEMPLATE, REFERENCE_NOTE_MANY, REFERENCE_NOTE_ONE,
     WORDINGS, layer_comments, layers_prompt, plan_layer_boxes, plan_layers)
-from .providers.gemini import (
-    LAYERS_MODEL, MAX_INLINE_BYTES, MODELS, build_request_body, call_gemini, exact_note, extract_images,
-    extract_result, model_sizes, model_tags, more_images_note, new_image_note, request_size)
+from .providers.base import ImageRequest
+from .providers.registry import MODELS, provider_for
 
 
-def save_layers(response, items, out_dir, base, letter):
-    """Save every image of a Layers reply. Returns ([(path, layer name, is cutout)], problems, note)."""
-    images, note, error = extract_images(response)
-    if error:
-        return [], ["no layers came back: %s" % error], note
+def more_images_note(result):
+    """A note when more images came back than the one that is kept, or ""."""
+    count = len(result.images)
+    return "" if count < 2 else ("%d images came back and only the first is kept; use Mode Layers to get "
+                                 "them all." % count)
+
+
+def save_layers(result, items, out_dir, base, letter):
+    """Save every image of a Layers result. Returns ([(path, layer name, is cutout)], problems, note)."""
+    images, note = result.images, result.note
+    if result.no_image:
+        return [], ["no layers came back: %s" % result.no_image], note
     names, saved, problems = layer_names(items), [], []
     if len(images) != len(names):
         problems.append("%d layers were asked for and %d came back, so check which is which" % (
@@ -68,7 +73,8 @@ def layers_message(sets, out_dir, frame, problems, notes, pool=""):
 
 def split_current_frame(fusion, comp, values, key, out_dir, is_resolve, progress):
     """The window's Layers mode: split the selected node's frame. Returns (ok, message)."""
-    if values["model"] != LAYERS_MODEL:
+    provider = provider_for(values["model"])
+    if values["model"] != provider.layers_model:
         return False, "Only Nano Banana 3 makes layers: choose it under Model."
     plate, mask_tools = pick_layer_nodes(comp)
     if plate is None:
@@ -78,7 +84,7 @@ def split_current_frame(fusion, comp, values, key, out_dir, is_resolve, progress
     if error:
         return False, error
     frame = int(round(comp.CurrentTime))
-    file_tag, loader_tag = model_tags(values["model"])
+    file_tag, loader_tag = provider.tags(values["model"])
     base = file_base(source_name(comp, plate, is_resolve, fusion), file_tag, "layers", frame)
     progress(0.02, "Rendering the frame ...")
     work_dir = tempfile.mkdtemp(prefix="nb_layers_")
@@ -91,13 +97,13 @@ def split_current_frame(fusion, comp, values, key, out_dir, is_resolve, progress
     _, dialog_problem = dismiss_render_dialogs(fusion, comp, tries=2)
     if error:
         return False, error
-    ask, no_aspect = request_size(values["size"], size)
+    ask, no_aspect = provider.request_size(values["size"], size)
     text = layers_prompt(items, numbers, bool(values.get("shadows")), values.get("background"))
     print("%s: layers prompt sent: %s" % (SCRIPT_TITLE, text))
-    images = [(m, "image/png") for m in masks]
-    if len(frame_bytes) + sum(len(m) for m in masks) > MAX_INLINE_BYTES:
+    request = ImageRequest(values["model"], text, (frame_bytes, mime), [(m, "image/png") for m in masks],
+                           size=ask, aspect=None if no_aspect else nearest_aspect(size))
+    if provider.max_bytes and request.total_bytes() > provider.max_bytes:
         return False, "The frame and masks are too big to send together. Use fewer masks."
-    body = build_request_body(text, frame_bytes, mime, ask, None if no_aspect else nearest_aspect(size), images)
     count = max(1, min(3, int(values.get("variations", 1))))
     letters = next_letters(out_dir, base, count)
     sets, problems, notes = [], [], []
@@ -107,17 +113,17 @@ def split_current_frame(fusion, comp, values, key, out_dir, is_resolve, progress
         def tick(n=n, started=started):
             waited = time.time() - started
             progress(0.05 + 0.9 * ((n - 1) + 1 - 1 / (1 + waited / 90.0)) / count,
-                     "Set %d of %d: waiting for Gemini (%d s) ..." % (n, count, waited))
+                     "Set %d of %d: waiting for %s (%d s) ..." % (n, count, provider.name, waited))
             try:
                 fusion.Wait(0.1)
             except Exception:
                 time.sleep(0.1)
 
-        response, error = call_gemini(values["model"], key, body, tick)
-        if error:
-            problems.append("set %d: %s" % (n, error))
+        result = provider.generate(key, request, tick)
+        if result.error:
+            problems.append("set %d: %s" % (n, result.error))
             continue
-        saved, trouble, note = save_layers(response, items, out_dir, base, letters[n - 1])
+        saved, trouble, note = save_layers(result, items, out_dir, base, letters[n - 1])
         problems += ["set %s: %s" % (letters[n - 1], t) for t in trouble]
         if note:
             notes.append(note)
@@ -134,8 +140,8 @@ def split_current_frame(fusion, comp, values, key, out_dir, is_resolve, progress
     problems += [trouble] if trouble else []
     values["_attention"] = bool(problems)
     message = layers_message(sets, out_dir, frame, problems, notes, pool)
-    if exact_note(values["size"], size):
-        message += " Note: " + exact_note(values["size"], size)
+    if provider.size_note(values["size"], size):
+        message += " Note: " + provider.size_note(values["size"], size)
     if dialog_problem and late:
         message += " Fusion's Render completed box could not be closed: %s." % late
         values["_attention"] = True
@@ -149,8 +155,9 @@ def edit_current_frame(fusion, comp, values, progress=None):
     new_image = values.get("mode") == "new"
     prompt = (values["prompt"] or "").strip()
     wording = OLD_WORDINGS.get(values.get("wording", "fill"), values.get("wording", "fill"))
-    key = load_api_key(values["key"])
-    if not key:
+    provider = provider_for(values["model"])
+    key = provider.key(values["key"])
+    if provider.needs_key and not key:
         return False, "No Gemini API key. Paste one into the API key box."
     if comp is None:
         return False, "Open the Fusion page and a comp first."
@@ -186,7 +193,7 @@ def edit_current_frame(fusion, comp, values, progress=None):
     frame = int(round(comp.CurrentTime))
     tool = plate
     node = source_name(comp, tool, is_resolve, fusion)
-    file_tag, loader_model = model_tags(values["model"])
+    file_tag, loader_model = provider.tags(values["model"])
     if progress is None:
         progress = lambda fraction, text: None
     uncrop, uncrop_note, merge, extra, dialog_problem = None, "", None, [], ""
@@ -267,15 +274,16 @@ def edit_current_frame(fusion, comp, values, progress=None):
         count = max(1, min(3, int(values.get("variations", 1))))
     except (TypeError, ValueError):
         count = 1
-    print("%s: prompt sent (aspect ratio %s%s): %s" % (SCRIPT_TITLE, aspect or "left to Gemini",
+    print("%s: prompt sent (aspect ratio %s%s): %s" % (SCRIPT_TITLE, aspect or "left to %s" % provider.name,
                                                        ", with the mask" if extra else "",
                                                        full_prompt.replace("\n", " ")))
-    size, no_aspect = request_size(values["size"], sent_size)
+    size, no_aspect = provider.request_size(values["size"], sent_size)
     if no_aspect:
         aspect = None
     if size:
         print("%s: size asked for: %s" % (SCRIPT_TITLE, size))
-    body = build_request_body(full_prompt, frame_bytes, mime, size, aspect, extra)
+    request = ImageRequest(values["model"], full_prompt, None if new_image else (frame_bytes, mime), extra,
+                           size=size, aspect=aspect)
     stretch_note = size_note = ""
     saved, loaders, notes, problems, chain = [], [], [], [], []
     letters = next_letters(out_dir, base, count)
@@ -293,7 +301,7 @@ def edit_current_frame(fusion, comp, values, progress=None):
             # Gemini does not report progress, so the bar creeps towards the end of each request.
             share = 1 - 1 / (1 + waited / 45.0)
             progress(0.05 + 0.9 * ((n - 1) + share) / count,
-                     "Image %d of %d: waiting for Gemini (%d s) ..." % (n, count, waited))
+                     "Image %d of %d: waiting for %s (%d s) ..." % (n, count, provider.name, waited))
             try:
                 fusion.Wait(0.1)
             except Exception:
@@ -302,23 +310,23 @@ def edit_current_frame(fusion, comp, values, progress=None):
         print("%s: sending %s to %s (variation %d of %d) ..."
               % (SCRIPT_TITLE, "the prompt" if new_image else "frame %d %s" % (frame, source_note),
                  values["model"], n, count))
-        response, error = call_gemini(values["model"], key, body, tick)
-        if error:
-            problems.append("variation %d: Gemini: %s" % (n, error))
+        result = provider.generate(key, request, tick)
+        if result.error:
+            problems.append("variation %d: %s: %s" % (n, provider.name, result.error))
             continue
-        image, out_mime, note, error = extract_result(response)
-        if error:
-            problems.append("variation %d: no image came back: %s" % (n, error))
+        if result.no_image:
+            problems.append("variation %d: no image came back: %s" % (n, result.no_image))
             continue
+        (image, out_mime), note = result.images[0], result.note
         returned = image_size(image)
         if new_image:
-            size_note = size_note or new_image_note(values["size"], sent_size, returned)
+            size_note = size_note or provider.new_image_note(values["size"], sent_size, returned)
         elif returned and sent_size and not stretch_note:
             change = (returned[0] / float(returned[1])) / (sent_size[0] / float(sent_size[1])) - 1
             if abs(change) > 0.02:
-                stretch_note = ("Gemini returned %dx%d, a different shape from the %dx%d %s, so the "
+                stretch_note = ("%s returned %dx%d, a different shape from the %dx%d %s, so the "
                                 "Resize stretches it by about %d%%." % (
-                                    returned[0], returned[1], sent_size[0], sent_size[1],
+                                    provider.name, returned[0], returned[1], sent_size[0], sent_size[1],
                                     "sent", round(abs(change) * 100)))
         suffix = "_" + letters[n - 1]
         out_path = os.path.join(out_dir, base + suffix + extension_for(out_mime))
@@ -331,8 +339,8 @@ def edit_current_frame(fusion, comp, values, progress=None):
         saved.append(out_path)
         if note:
             notes.append(note)
-        if more_images_note(response):
-            problems.append(more_images_note(response))
+        if more_images_note(result):
+            problems.append(more_images_note(result))
         comp.StartUndo("Nano Banana edit")
         try:
             if lx is not None:
@@ -398,14 +406,14 @@ def edit_current_frame(fusion, comp, values, progress=None):
         message += " Note: " + stretch_note
     if size_note:
         message += " " + size_note
-    if not new_image and exact_note(values["size"], sent_size):
-        message += " Note: " + exact_note(values["size"], sent_size)
+    if not new_image and provider.size_note(values["size"], sent_size):
+        message += " Note: " + provider.size_note(values["size"], sent_size)
     if problems:
         message += " Problems: " + "; ".join(problems) + "."
     if dialog_problem:
         message += " Fusion's Render completed box could not be closed: %s." % dialog_problem
     if notes:
-        message += " Gemini said: " + notes[0]
+        message += " %s said: %s" % (provider.name, notes[0])
     # Something worth reading keeps the window open even when it is set to close itself.
     values["_attention"] = bool(problems or dialog_problem or stretch_note)
     return True, message
@@ -420,7 +428,8 @@ def node_layers(fusion, comp, node, parts, values, progress, cancelled, key, out
     """Generate in the Layers mode, for node_generate (a generator like it). The masks are the Cutout Mask
     inputs; with none, and no prompt, the mask in the Image input's alpha."""
     model = values["model"]
-    if model != LAYERS_MODEL:
+    provider = provider_for(model)
+    if model != provider.layers_model:
         return False, "Only Nano Banana 3 makes layers: choose it under Model."
     masks = []
     for n in range(1, LAYER_MASKS + 1):
@@ -457,23 +466,23 @@ def node_layers(fusion, comp, node, parts, values, progress, cancelled, key, out
         dismiss_render_dialogs(fusion, comp, tries=2)
     if error:
         return False, error
-    if len(frame_bytes) + sum(len(p) for p in pictures) > MAX_INLINE_BYTES:
-        return False, "The picture and masks are too big to send together. Use fewer masks."
-    ask, no_aspect = request_size(values["size"], size)
+    ask, no_aspect = provider.request_size(values["size"], size)
     text = layers_prompt(items, [m[0] for m in masks], values.get("shadows"), values.get("background"))
     print("%s node %s: layers prompt sent: %s" % (SCRIPT_TITLE, node.Name, text))
-    body = build_request_body(text, frame_bytes, mime, ask, None if no_aspect else nearest_aspect(size),
-                              [(p, "image/png") for p in pictures])
+    request = ImageRequest(model, text, (frame_bytes, mime), [(p, "image/png") for p in pictures],
+                           size=ask, aspect=None if no_aspect else nearest_aspect(size))
+    if provider.max_bytes and request.total_bytes() > provider.max_bytes:
+        return False, "The picture and masks are too big to send together. Use fewer masks."
     count = values["variations"]
-    replies = yield (model, key, body, count)
+    replies = yield (provider, key, request, count)
     letters = next_letters(out_dir, base, count)
     takes, _ = read_takes(node)
     first, sets, problems, notes = len(takes), [], [], []
-    for letter, (response, error) in zip(letters, replies):
-        if error:
-            problems.append("set %s: %s" % (letter, error))
+    for letter, result in zip(letters, replies):
+        if result.error:
+            problems.append("set %s: %s" % (letter, result.error))
             continue
-        saved, trouble, note = save_layers(response, items, out_dir, base, letter)
+        saved, trouble, note = save_layers(result, items, out_dir, base, letter)
         problems += ["set %s: %s" % (letter, t) for t in trouble]
         if note:
             notes.append(note)
@@ -501,27 +510,28 @@ def node_layers(fusion, comp, node, parts, values, progress, cancelled, key, out
     problems += [trouble] if trouble else []
     message = "%s. %s Previous and Next show each layer." % (
         take_status(takes, first), layers_message(sets, out_dir, frame, problems, notes, pool))
-    if exact_note(values["size"], size):
-        message += " " + exact_note(values["size"], size)
+    if provider.size_note(values["size"], size):
+        message += " " + provider.size_note(values["size"], size)
     if has_refs:
         message += " The Reference images are not used in Mode Layers."
     return True, message
 
 
 def node_generate(fusion, comp, node, parts, values, progress, cancelled):
-    """Generate for the node. A generator: it yields (model, key, body, count) once, when the
-    requests are to be sent, and is sent back the list of (reply, error) that came back, so the
+    """Generate for the node. A generator: it yields (provider, key, request, count) once, when
+    the requests are to be sent, and is sent back the list of ImageResults that came back, so the
     window can send them on a thread and keep its Cancel button working. Returns (ok, message)."""
     model = values["model"]
+    provider = provider_for(model)
     model_label = next(label for label, mid in MODELS if mid == model)
-    if values["size"] not in model_sizes(model):
-        allowed = ", ".join(s for s in model_sizes(model) if s != "Default")
+    if values["size"] not in provider.sizes(model):
+        allowed = ", ".join(s for s in provider.sizes(model) if s != "Default")
         return False, "%s does not make %s images: Size %s is only for %s. Choose Default or %s." % (
             model_label.split(" (")[0], values["size"], values["size"],
-            " and ".join(label.split(" (")[0] for label, mid in MODELS if values["size"] in model_sizes(mid)),
+            " and ".join(label.split(" (")[0] for label, mid in MODELS if values["size"] in provider_for(mid).sizes(mid)),
             allowed)
-    key = load_api_key("")
-    if not key:
+    key = provider.key()
+    if provider.needs_key and not key:
         return False, "No Gemini API key yet: click Generate and paste it in the window that opens."
     is_resolve = host_is_resolve(fusion)
     if not is_resolve and not (comp.GetAttrs("COMPS_FileName") or ""):
@@ -543,7 +553,7 @@ def node_generate(fusion, comp, node, parts, values, progress, cancelled):
     new_image = source is None
     if wording == "layers" and new_image:
         return False, "Connect the picture to split to Image first (Mode is Layers)."
-    file_tag, loader_tag = model_tags(model)
+    file_tag, loader_tag = provider.tags(model)
     clip = source_name(comp, node, is_resolve, fusion)
     if new_image and not prompt:
         return False, "Nothing is connected to Image, so this makes a new image: type a prompt first."
@@ -632,45 +642,41 @@ def node_generate(fusion, comp, node, parts, values, progress, cancelled):
             note = REFERENCE_NOTE_ONE % numbers[0]
         template = (template + "\n\n" + note).strip() if template else note
     full_prompt = (prompt + "\n\n" + template).strip() if template else prompt
-    size, no_aspect = request_size(values["size"], (geo[2], geo[3]))
+    size, no_aspect = provider.request_size(values["size"], (geo[2], geo[3]))
     if no_aspect:
         aspect = None
-    body = build_request_body(full_prompt, images[0][0] if images else None,
-                              images[0][1] if images else None, size, aspect, images[1:] + ref_images)
-    total = sum(len(d) for d, _ in images + ref_images)
-    if total > MAX_INLINE_BYTES:
-        return False, ("The images add up to %.1f MB, more than Gemini takes (%d MB): use fewer or "
-                       "smaller references." % (total / 1048576.0, MAX_INLINE_BYTES // 1048576))
+    request = ImageRequest(model, full_prompt, images[0] if images else None, images[1:], ref_images, size, aspect)
+    total = request.total_bytes()
+    if provider.max_bytes and total > provider.max_bytes:
+        return False, ("The images add up to %.1f MB, more than %s takes (%d MB): use fewer or "
+                       "smaller references." % (total / 1048576.0, provider.name, provider.max_bytes // 1048576))
     print("%s node %s: prompt sent (size %s, aspect %s, %d image%s): %s" % (
         SCRIPT_TITLE, node.Name, size or "default", aspect or "none", len(images) + len(ref_images),
         "" if len(images) + len(ref_images) == 1 else "s", full_prompt.replace("\n", " ")))
 
     count = values["variations"]
-    replies = yield (model, key, body, count)
+    replies = yield (provider, key, request, count)
     letters = next_letters(out_dir, base, count)
     takes, _ = read_takes(node)
     added, problems, notes, stretch, size_note, saved = [], [], [], "", "", []
     if len(replies) < count:
         problems.append("cancelled after %d of %d" % (len(replies), count))
-    for n, (response, error) in enumerate(replies, 1):
-        if error == "cancelled":
-            problems.append("image %d: cancelled" % n)
+    for n, result in enumerate(replies, 1):
+        if result.error:
+            problems.append("image %d: %s" % (n, result.error))
             continue
-        if error:
-            problems.append("image %d: %s" % (n, error))
+        if result.no_image:
+            problems.append("image %d: no image came back: %s" % (n, result.no_image))
             continue
-        image, out_mime, note, error = extract_result(response)
-        if error:
-            problems.append("image %d: no image came back: %s" % (n, error))
-            continue
+        (image, out_mime), note = result.images[0], result.note
         returned = image_size(image)
         if new_image:
-            size_note = size_note or new_image_note(values["size"], (geo[2], geo[3]), returned)
+            size_note = size_note or provider.new_image_note(values["size"], (geo[2], geo[3]), returned)
         elif returned and not stretch:
             change = (returned[0] / float(returned[1])) / (geo[2] / float(geo[3])) - 1
             if abs(change) > 0.02:
-                stretch = ("Gemini returned %dx%d, a different shape from the %dx%d sent, so it is "
-                           "stretched by about %d%%." % (returned[0], returned[1], geo[2], geo[3],
+                stretch = ("%s returned %dx%d, a different shape from the %dx%d sent, so it is "
+                           "stretched by about %d%%." % (provider.name, returned[0], returned[1], geo[2], geo[3],
                                                          round(abs(change) * 100)))
         path = os.path.join(out_dir, "%s_%s%s" % (base, letters[n - 1], extension_for(out_mime)))
         try:
@@ -681,8 +687,8 @@ def node_generate(fusion, comp, node, parts, values, progress, cancelled):
             continue
         if note:
             notes.append(note)
-        if more_images_note(response):
-            problems.append(more_images_note(response))
+        if more_images_note(result):
+            problems.append(more_images_note(result))
         saved.append((path, letters[n - 1]))
         cutout = png_has_alpha(image) and not mask_bytes  # its own transparency is kept (no mask to show)
         # A new image is shown at its own size, so the node's Resize and Uncrop do nothing to it.
@@ -715,10 +721,10 @@ def node_generate(fusion, comp, node, parts, values, progress, cancelled):
     message += pool
     if len(takes) > 1:
         message += " Previous and Next switch takes."
-    size_text = size_note if new_image else exact_note(values["size"], (geo[2], geo[3]))
+    size_text = size_note if new_image else provider.size_note(values["size"], (geo[2], geo[3]))
     for extra in ([stretch] if stretch else []) + ([size_text] if size_text else []) + \
             (["Problems: " + "; ".join(problems)] if problems else []) + \
             (["Fusion's Render completed box could not be closed: " + dialog_problem] if dialog_problem else []) + \
-            (["Gemini said: " + notes[0]] if notes else []):
+            (["%s said: %s" % (provider.name, notes[0])] if notes else []):
         message += " " + extra
     return True, message

@@ -8,8 +8,9 @@ import tempfile
 import time
 
 from ..common import IS_WINDOWS
-from ..platform.keystore import KEY_PATTERN
+from ..platform.keystore import KEY_PATTERN, load_api_key
 from ..platform.transport import _post_urllib
+from .base import ImageResult, Provider
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
 # Google AI Studio's API key page, opened by the key window's Get a Key button (v3.29).
@@ -199,13 +200,6 @@ def extract_images(response):
     return images or [(first, mime)], note, ""
 
 
-def more_images_note(response):
-    """A note when a reply has more images than the one that is kept, or ""."""
-    count = len(extract_images(response)[0])
-    return "" if count < 2 else ("%d images came back and only the first is kept; use Mode Layers to get "
-                                 "them all." % count)
-
-
 def call_gemini(model, key, body, tick=None):
     """POST the request. Returns (response_dict, error_text).
 
@@ -263,3 +257,41 @@ def call_gemini(model, key, body, tick=None):
         return json.loads(stdout_bytes.decode("utf-8", "replace")), ""
     except ValueError:
         return None, "Gemini sent a reply that is not JSON"
+
+
+class Gemini(Provider):
+    name = "Gemini"
+    models = MODELS
+    layers_model = LAYERS_MODEL
+    max_bytes = MAX_INLINE_BYTES
+
+    def key(self, typed=""):
+        return load_api_key(typed)
+
+    def tags(self, model):
+        return model_tags(model)
+
+    def sizes(self, model):
+        return model_sizes(model)
+
+    def size_label(self, model, size):
+        return size_label(model, size)
+
+    def request_size(self, size, sent):
+        return request_size(size, sent)
+
+    def size_note(self, size, sent):
+        return exact_note(size, sent)
+
+    def new_image_note(self, size, comp_size, returned):
+        return new_image_note(size, comp_size, returned)
+
+    def generate(self, key, request, tick=None):
+        data, mime = request.frame or (None, None)
+        body = build_request_body(request.prompt, data, mime, request.size, request.aspect,
+                                  request.masks + request.references)
+        response, error = call_gemini(request.model, key, body, tick)
+        if error:
+            return ImageResult(error=error)
+        images, note, error = extract_images(response)
+        return ImageResult(images, note, no_image=error)

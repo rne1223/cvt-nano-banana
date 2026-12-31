@@ -7,7 +7,8 @@ from .host import session
 from .common import COMPUTER, IS_WINDOWS, KEY_STORE, SCRIPT_TITLE
 from .host.nodes import node_parts, read_takes, set_status, show_take, take_status
 from .host.session import get_resolve
-from .platform.keystore import forget_key, keychain_read, load_api_key
+from .platform.keystore import forget_key, keychain_read
+from .providers.registry import provider_for
 from .settings import load_settings
 from .ui.key_window import key_window, show_key_field, take_node_key
 from .ui.node import node_progress_window, node_values
@@ -67,7 +68,9 @@ def run_node(fusion, comp, bmd, request):
             set_status(parts, take_status(takes, index))
             print("%s: %s shows %s" % (SCRIPT_TITLE, node.Name, take_status(takes, index)))
             return 0
-        if not load_api_key(""):
+        values = node_values(parts, load_settings())
+        provider = provider_for(values["model"])
+        if provider.needs_key and not provider.key():
             # One window per click: a second window opened after the key window in the same run never
             # showed (v3.26-3.29), so the key window ends this click and Generate is clicked again.
             if key_window(fusion, bmd):
@@ -76,14 +79,12 @@ def run_node(fusion, comp, bmd, request):
             set_status(parts, "No Gemini key, so nothing was sent. Click Generate and paste your key in "
                               "the window that opens.")
             return 1
-        settings = load_settings()
-        values = node_values(parts, settings)
         set_status(parts, "Working ...")
         ok, message = node_progress_window(
             fusion, bmd, lambda progress, cancelled: node_generate(fusion, comp, node, parts, values,
                                                                    progress, cancelled))
         set_status(parts, message if ok or message.startswith("Cancelled") else "Nothing changed: " + message)
-        if not ok and "api key" in message.lower() and ("not valid" in message.lower() or "invalid" in message.lower()):
+        if not ok and provider.needs_key and "api key" in message.lower() and ("not valid" in message.lower() or "invalid" in message.lower()):
             forget_key()  # Gemini refused it: remove it, so the next Generate asks for a new one
             set_status(parts, "Gemini refused the API key, so it was removed from your %s. Click "
                               "Generate to paste a new one." % KEY_STORE)

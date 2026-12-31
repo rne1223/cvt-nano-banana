@@ -130,7 +130,7 @@ class Helpers(GoldenCase):
         replies = [None, {"error": {"message": "no"}}, {"error": "bad"}, {}, {"promptFeedback": {"blockReason": "S"}},
                    reply({"text": " hi "}), reply(finishReason="SAFETY"), reply({"text": "note"}, image, other)]
         self.check("replies", [[repr(nb.extract_result(r)), repr(nb.extract_images(r))] for r in replies])
-        self.check("more_images", nb.more_images_note(replies[-1]))
+        self.check("more_images", nb.more_images_note(nb.ImageResult(nb.extract_images(replies[-1])[0])))
 
     def test_png(self):
         data = fake.png(3, 2, [[(1, 2, 3, 4)] * 3, [(5, 6, 7, 8)] * 3], alpha=True)
@@ -275,8 +275,8 @@ class Jobs(GoldenCase):
         values = nb.node_values(parts, settings)
         job = nb.node_generate(fusion, self.comp, node, parts, values, lambda f, t: None, lambda: False)
         try:
-            request = next(job)
-            replies = [self.answer(*request[:3]) for _ in range(request[3])]
+            provider, key, request, count = next(job)
+            replies = [provider.generate(key, request) for _ in range(count)]
             job.send(replies)
             self.fail("the job did not end")
         except StopIteration as stop:

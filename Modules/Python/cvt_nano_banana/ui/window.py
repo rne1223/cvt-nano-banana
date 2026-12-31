@@ -9,7 +9,7 @@ from ..host.session import host_is_resolve
 from ..platform.desktop import centered_geometry
 from ..platform.keystore import load_api_key, save_api_key
 from ..prompts import MAX_LAYERS, MODES, WORDINGS
-from ..providers.gemini import MODELS, model_sizes, size_label
+from ..providers.registry import MODELS, provider_for
 from ..settings import VARIATIONS, default_settings, save_settings
 from .common import (
     BIG_DONE_STYLE, BIG_FAIL_STYLE, BIG_WARNING_STYLE, HEADING_STYLE, HINT_STYLE, WARNING_STYLE,
@@ -150,9 +150,10 @@ def show_window(fusion, comp, bmd, settings):
     def fill_sizes(wanted):
         """Put the chosen model's sizes in the Size list, keeping `wanted` if the model makes it."""
         model = model_ids[max(0, itm["Model"].CurrentIndex)]
-        size_keys[:] = model_sizes(model)
+        provider = provider_for(model)
+        size_keys[:] = provider.sizes(model)
         itm["Size"].Clear()
-        itm["Size"].AddItems([size_label(model, k) for k in size_keys])
+        itm["Size"].AddItems([provider.size_label(model, k) for k in size_keys])
         itm["Size"].CurrentIndex = size_keys.index(wanted) if wanted in size_keys else 0
 
     fill_sizes(settings.get("size"))

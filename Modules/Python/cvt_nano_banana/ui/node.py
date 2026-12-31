@@ -5,7 +5,9 @@ import time
 
 from ..imaging import MASK_PAD
 from ..platform.desktop import centered_geometry
-from ..providers.gemini import MODELS, SIZES, call_gemini
+from ..providers.base import ImageResult
+from ..providers.gemini import SIZES
+from ..providers.registry import MODELS
 from .common import (
     BIG_FAIL_STYLE, BIG_WARNING_STYLE, HINT_STYLE, WARNING_STYLE, WINDOW_STYLE, WindowLoop, button_divider,
     progress_squares, ui_dispatcher, window_title)
@@ -67,7 +69,7 @@ def node_values(parts, settings):
     return values
 
 
-def ask_in_thread(shared, model, key, body, count):
+def ask_in_thread(shared, provider, key, request, count):
     """Send the requests one after another on a thread (no Fusion calls in it), so the window
     stays live. Progress, replies and "finished" go into `shared`; shared["cancel"] stops them."""
     def work():
@@ -79,15 +81,16 @@ def ask_in_thread(shared, model, key, body, count):
                     waited = time.time() - started
                     share = 1 - 1 / (1 + waited / 45.0)
                     shared["fraction"] = 0.06 + 0.9 * ((n - 1) + share) / count
-                    shared["text"] = "Image %d of %d: waiting for Gemini (%d s) ..." % (n, count, waited)
+                    shared["text"] = "Image %d of %d: waiting for %s (%d s) ..." % (
+                        n, count, provider.name, waited)
                     time.sleep(0.1)
                     return not shared["cancel"]
 
-                shared["replies"].append(call_gemini(model, key, body, tick))
+                shared["replies"].append(provider.generate(key, request, tick))
                 if shared["cancel"]:
                     break
         except Exception as e:  # reported like a failed request
-            shared["replies"].append((None, "the request failed: %s" % e))
+            shared["replies"].append(ImageResult(error="the request failed: %s" % e))
         finally:
             shared["finished"] = True
 
@@ -163,7 +166,7 @@ def node_progress_window(fusion, bmd, job):
         if shared["cancel"]:
             finish((False, "Cancelled: nothing was changed."))
             return
-        progress(0.06, "Sending to Gemini ...")
+        progress(0.06, "Sending to %s ..." % request[0].name)
         ask_in_thread(shared, *request)
         poll.Start()
 

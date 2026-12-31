@@ -6,7 +6,8 @@ import os
 
 from .common import CVT_DIR, SCRIPT_TITLE
 from .prompts import LAYER_BULLET, MAX_LAYERS, OLD_WORDINGS
-from .providers.gemini import MODELS, SIZES
+from .providers.gemini import SIZES
+from .providers.registry import MODELS
 
 SCRIPT_NAME = "nano_banana"   # settings file name, no version in it
 OLD_SCRIPT_NAME = "nano_banana_edit_frame"  # the name before v3.00: its settings are read once
