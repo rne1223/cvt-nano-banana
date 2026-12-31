@@ -46,7 +46,7 @@ def node_values(parts, settings):
         pass
     values["wording"] = (wording_from_label(label) or
                          NODE_WORDINGS[max(0, min(len(NODE_WORDINGS) - 1, index))])
-    values["model"] = model_ids[max(0, min(len(model_ids) - 1, number("NBModel", len(model_ids) - 1)))]
+    values["model"] = model_ids[max(0, min(len(model_ids) - 1, number("NBModel", 4)))]
     values["size"] = SIZES[max(0, min(len(SIZES) - 1, number("NBSize")))]
     values["variations"] = max(1, min(3, number("NBVariations") + 1))
     values["plate_pixels"] = bool(number("NBPlate"))  # nodes added before v3.15 do not have it

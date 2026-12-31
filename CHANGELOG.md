@@ -9,6 +9,9 @@ Newest first. The script, the Nano Banana node and the hotkey share one version 
   Credential Manager, and drive-letter and network folders work. The Mac still uses curl and the Keychain.
 - **Node:** Fixed on Windows: the node timed out waiting for Gemini, because its progress window left the
   request almost no time to run.
+- Images can be made by ComfyUI (FLUX.2 klein 4B) on your own computer: no key, no cost, nothing leaves the
+  machine. For now it is only in the script window's Model list.
+- The script window's Cancel stops a running request, and it says so when the pictures are too big to send.
 - A key with characters a Gemini key never has is no longer written to the fallback key file (both systems).
 - The script is split into the `cvt_nano_banana` package (`Modules/Python`), started by a small launcher in
   `Scripts/Comp`. Both must be installed.

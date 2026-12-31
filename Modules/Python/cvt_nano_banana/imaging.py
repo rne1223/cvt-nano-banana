@@ -81,6 +81,14 @@ def png_first_channel(data, channel=0):
     return width, height, rows
 
 
+def grey_png(width, height, rows):
+    """An 8-bit grey PNG from one bytes object per row, top first."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)) +
+            chunk(b"IDAT", zlib.compress(b"".join(b"\0" + bytes(row) for row in rows), 6)) + chunk(b"IEND", b""))
+
+
 def mask_bounds(width, height, rows, threshold=8):
     """(x0, y0, x1, y1) of the pixels brighter than `threshold` (x1, y1 one past the end, y from the
     top), or None when the mask is empty."""

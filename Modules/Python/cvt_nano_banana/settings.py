@@ -38,6 +38,7 @@ def default_settings():
         "layers": [""] * MAX_LAYERS,  # the Cutout boxes
         "background": "",             # the Background box
         "output_dir": DEFAULT_OUT_DIR,
+        "comfyui_address": "http://127.0.0.1:8188",
     }
 
 
