@@ -81,7 +81,8 @@ def ask_images(provider, values, key, request, out_dir, base):
         made.problems.append("cancelled after %d of %d" % (len(replies), count))
     for n, result in enumerate(replies, 1):
         if result.error:
-            made.problems.append("image %d: %s" % (n, result.error))
+            again = n > 1 and result.error == replies[n - 2].error
+            made.problems.append("image %d: %s" % (n, "the same" if again else result.error))
             continue
         if result.no_image:
             made.problems.append("image %d: no image came back: %s" % (n, result.no_image))
@@ -236,6 +237,10 @@ def edit_current_frame(fusion, comp, values, progress, cancelled=lambda: False):
     key = provider.key(values["key"])
     if provider.needs_key and not key:
         return False, "No Gemini API key. Paste one into the API key box."
+    # Layers says itself which model it needs: that comes before "start ComfyUI".
+    problem = "" if values.get("wording") == "layers" else provider.problem()
+    if problem:
+        return False, problem
     if comp is None:
         return False, "Open the Fusion page and a comp first."
     plate, mask = pick_nodes(comp)
@@ -524,6 +529,10 @@ def node_generate(fusion, comp, node, parts, values, progress, cancelled):
     key = provider.key()
     if provider.needs_key and not key:
         return False, "No Gemini API key yet: click Generate and paste it in the window that opens."
+    # Layers says itself which model it needs: that comes before "start ComfyUI".
+    problem = "" if values.get("wording") == "layers" else provider.problem()
+    if problem:
+        return False, problem
     is_resolve = host_is_resolve(fusion)
     if not is_resolve and not (comp.GetAttrs("COMPS_FileName") or ""):
         return False, "Save the comp first (comp:/ is the folder the comp is saved in)."

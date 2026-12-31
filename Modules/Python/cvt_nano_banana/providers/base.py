@@ -48,6 +48,10 @@ class Provider(object):
         """The key to send, or "" when there is none."""
         return ""
 
+    def problem(self):
+        """Why nothing can be made now, or "". Asked before anything is rendered, so it must be quick."""
+        return ""
+
     def tags(self, model):
         """(tag at the start of file names, Loader tag); never with a dot or a dash."""
         raise NotImplementedError

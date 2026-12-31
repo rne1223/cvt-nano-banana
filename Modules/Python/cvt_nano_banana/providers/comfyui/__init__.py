@@ -167,6 +167,9 @@ class ComfyUI(Provider):
         from ...settings import load_settings  # settings.py needs the registry, which needs this module
         return load_settings().get("comfyui_address") or DEFAULT_ADDRESS
 
+    def problem(self):
+        return Client(self.address()).problem()
+
     def generate(self, key, request, tick=None):
         try:
             client = Client(self.address())

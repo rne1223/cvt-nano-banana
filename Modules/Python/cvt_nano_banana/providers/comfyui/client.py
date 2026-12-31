@@ -4,6 +4,7 @@ import hashlib
 import http.client
 import json
 import re
+import socket
 import time
 import urllib.error
 import urllib.parse
@@ -23,7 +24,7 @@ class ComfyError(Exception):
 
 
 class Unreachable(ComfyError):
-    pass
+    slow = False  # no answer in time, as opposed to nobody there
 
 
 class Client(object):
@@ -39,8 +40,11 @@ class Client(object):
         except urllib.error.HTTPError as e:
             raise ComfyError(explain_refusal(e.code, e.read()))
         except (OSError, http.client.HTTPException, ValueError) as e:  # URLError is an OSError; ValueError: a bad address
-            raise Unreachable("ComfyUI is not answering at %s (%s). Start it, then try again." % (
-                self.address, getattr(e, "reason", None) or e))
+            reason = getattr(e, "reason", None) or e
+            error = Unreachable("ComfyUI is not answering at %s. Start it, wait until it is ready, then try again "
+                                "(%s)" % (self.address, reason))
+            error.slow = isinstance(reason, socket.timeout)
+            raise error
 
     def _json(self, reply):
         try:
@@ -53,6 +57,15 @@ class Client(object):
 
     def post(self, path, body):
         return self._json(self._send(path, json.dumps(body).encode("utf-8")))
+
+    def problem(self):
+        """Why it cannot be used now, or "". Slow is fine: it may be busy loading a model."""
+        try:
+            if "system" not in self._json(self._send("/system_stats", timeout=3)):
+                return "%s answers, but it is not ComfyUI. Check the address" % self.address
+        except ComfyError as e:
+            return "" if getattr(e, "slow", False) else str(e)
+        return ""
 
     def upload(self, data, mime):
         """Send a picture. Returns the name a Load Image node takes. The same picture has the same name,

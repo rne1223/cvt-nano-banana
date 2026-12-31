@@ -5,6 +5,7 @@ from .gemini import Gemini
 
 PROVIDERS = [Gemini(), ComfyUI()]  # new ones go last: the node saves a model as its place in the list
 MODELS = [entry for provider in PROVIDERS for entry in provider.models]  # [(label, model ID)]
+DEFAULT_MODEL = ComfyUI.models[0][1]  # the node's own default is in its macro
 
 
 def provider_for(model):

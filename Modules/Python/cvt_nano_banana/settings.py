@@ -6,8 +6,9 @@ import os
 
 from .common import CVT_DIR, SCRIPT_TITLE
 from .prompts import LAYER_BULLET, MAX_LAYERS, OLD_WORDINGS
+from .providers.comfyui import DEFAULT_ADDRESS
 from .providers.gemini import SIZES
-from .providers.registry import MODELS
+from .providers.registry import DEFAULT_MODEL
 
 SCRIPT_NAME = "nano_banana"   # settings file name, no version in it
 OLD_SCRIPT_NAME = "nano_banana_edit_frame"  # the name before v3.00: its settings are read once
@@ -27,7 +28,7 @@ def default_settings():
     return {
         "prompt": "",
         "mode": "edit",
-        "model": MODELS[0][1],
+        "model": DEFAULT_MODEL,
         "size": SIZES[0],
         "variations": VARIATIONS[0],
         "add_resize": True,
@@ -38,7 +39,7 @@ def default_settings():
         "layers": [""] * MAX_LAYERS,  # the Cutout boxes
         "background": "",             # the Background box
         "output_dir": DEFAULT_OUT_DIR,
-        "comfyui_address": "http://127.0.0.1:8188",
+        "comfyui_address": DEFAULT_ADDRESS,
     }
 
 

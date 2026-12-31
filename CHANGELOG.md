@@ -10,7 +10,8 @@ Newest first. The script, the Nano Banana node and the hotkey share one version 
 - **Node:** Fixed on Windows: the node timed out waiting for Gemini, because its progress window left the
   request almost no time to run.
 - Images can be made by ComfyUI (FLUX.2 klein 4B) on your own computer: no key, no cost, nothing leaves the
-  machine. For now it is only in the script window's Model list.
+  machine. It is the default model of new nodes; nodes already in a comp keep theirs and do not list it, so add
+  a new node to use it. The script window has a box for ComfyUI's address.
 - The script window's Cancel stops a running request, and it says so when the pictures are too big to send.
 - A key with characters a Gemini key never has is no longer written to the fallback key file (both systems).
 - The script is split into the `cvt_nano_banana` package (`Modules/Python`), started by a small launcher in

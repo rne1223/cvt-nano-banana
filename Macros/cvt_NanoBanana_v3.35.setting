@@ -14,9 +14,11 @@
 -- so you can track and relight it before you merge it over the plate yourself. Previous and Next
 -- step through every take. With nothing on Image it makes a new image from the prompt.
 -- The buttons run the newest cvt_nano_banana_vX.YY.py in Scripts/Comp, which must be installed;
--- The first time, Generate asks for your Gemini API key in a small window with a password box and
--- keeps it in your Keychain, never in the comp (a key the script window already saved works too).
--- This file is all the node needs besides the script. Until the first take it passes its Image input
+-- Model ComfyUI makes the image on your own ComfyUI server, which must be running; it needs no key.
+-- With a Nano Banana model, Generate asks the first time for your Gemini API key in a small window with
+-- a password box and keeps it in your Keychain (on Windows: Credential Manager), never in the comp (a
+-- key the script window already saved works too).
+-- This file is all the node needs besides the script and its package (see install.py). Until the first take it passes its Image input
 -- through, or with nothing connected shows a short note on how to start. Its Loader names a picture that
 -- does not exist yet, on purpose: with no name at all Fusion may open a file browser, and nothing reads
 -- the Loader before the first take (NB_Out's Mix is 0).
@@ -65,7 +67,7 @@
 				RemoveLayer = InstanceInput { SourceOp = "NB_Alpha", Source = "NBRemoveLayer", },
 				PlatePixels = InstanceInput { SourceOp = "NB_Alpha", Source = "NBPlate", Default = 0, },
 				Shadows = InstanceInput { SourceOp = "NB_Alpha", Source = "NBShadows", Default = 0, },
-				Model = InstanceInput { SourceOp = "NB_Alpha", Source = "NBModel", Default = 4, },
+				Model = InstanceInput { SourceOp = "NB_Alpha", Source = "NBModel", Default = 5, },
 				Size = InstanceInput { SourceOp = "NB_Alpha", Source = "NBSize", Default = 1, },
 				Variations = InstanceInput { SourceOp = "NB_Alpha", Source = "NBVariations", Default = 0, },
 				Room = InstanceInput { SourceOp = "NB_Alpha", Source = "NBRoom", Default = 35, },
@@ -182,7 +184,7 @@
 						Foreground = Input { SourceOp = "NB_In", Source = "Output", },
 						NBPrompt = Input { Value = Text { Value = "", }, },
 						NBWording = Input { Value = 0, },
-						NBModel = Input { Value = 4, },
+						NBModel = Input { Value = 5, },
 						NBSize = Input { Value = 1, },
 						NBVariations = Input { Value = 0, },
 						NBRoom = Input { Value = 35, },
@@ -208,7 +210,7 @@
 						NBShowLayer8 = Input { Value = 0, },
 						NBShowPrompt = Input { Value = 1, },
 						NBShowLayers = Input { Value = 0, },
-						NBStatus = Input { Value = Text { Value = "Not generated yet. Connect a plate with your mask in its alpha, or leave the node disconnected to make a new image. First time: Generate asks for your Gemini key.", }, },
+						NBStatus = Input { Value = Text { Value = "Not generated yet. Connect a plate with your mask in its alpha, or leave the node disconnected to make a new image. Model ComfyUI: start ComfyUI first. A Nano Banana model: the first time, Generate asks for your Gemini key.", }, },
 						NBKeySection = Input { Value = 0, },
 					},
 					ViewInfo = OperatorInfo { Pos = { 440, 0 }, },
@@ -520,6 +522,7 @@ refresh()
 							{ CCS_AddString = "Nano Banana 2 Lite", },
 							{ CCS_AddString = "Nano Banana 2.1", },
 							{ CCS_AddString = "Nano Banana 3", },
+							{ CCS_AddString = "ComfyUI: FLUX.2 klein 4B", },
 							LINKS_Name = "Model",
 						},
 						NBSize = {

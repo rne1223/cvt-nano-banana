@@ -386,6 +386,303 @@
    }
   ]
  },
+ "node comfyui": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 5,
+     "NBPrompt": "",
+     "NBRoom": 35,
+     "NBSize": 1,
+     "ToAlpha": 3
+    },
+    "NB_Loader": {
+     "Clip": "<OUT>/out/sh010_klein_f1045_inpaint_A.png",
+     "Clip1.PNGFormat.PostMultiply": 0,
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1,
+     "MissingFrames": 0,
+     "PostMultiplyByAlpha": 0
+    },
+    "NB_Out": {
+     "Mix": 1.0
+    },
+    "NB_Resize": {
+     "Height": 512,
+     "UseFrameFormatSettings": 0,
+     "Width": 512
+    },
+    "NB_Uncrop": {
+     "KeepCentered": 0,
+     "XOffset": -86,
+     "XSize": 800,
+     "YOffset": -88,
+     "YSize": 600
+    }
+   },
+   "takes": [
+    [
+     {
+      "alpha_from_input": true,
+      "clip": "<OUT>/out/sh010_klein_f1045_inpaint_A.png",
+      "cutout": false,
+      "file": "sh010_klein_f1045_inpaint_A.png",
+      "frame": 1045,
+      "model": "comfyui-flux2-klein-4b",
+      "offset": [
+       86,
+       88
+      ],
+      "plate": [
+       800,
+       600
+      ],
+      "sent": [
+       512,
+       512
+      ]
+     }
+    ],
+    0
+   ]
+  },
+  "files": [
+   "out/sh010_klein_f1045_inpaint_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     10,
+     7
+    ],
+    "inputs": {},
+    "name": "Masked",
+    "type": "MatteControl",
+    "wires": {}
+   },
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     10.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_klein_f1045_inpaint_A.png",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_Klein_f1045_inpaint_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     6.5,
+     10.5
+    ],
+    "inputs": {
+     "Height": 512,
+     "UseFrameFormatSettings": 0,
+     "Width": 512
+    },
+    "name": "Resize_Klein_f1045_inpaint_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_Klein_f1045_inpaint_A"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     10.5
+    ],
+    "inputs": {
+     "KeepCentered": 0,
+     "XOffset": -86,
+     "XSize": 800,
+     "YOffset": -88,
+     "YSize": 600
+    },
+    "name": "Crop_Uncrop_Klein_f1045_inpaint_A",
+    "type": "Crop",
+    "wires": {
+     "Input": "Resize_Klein_f1045_inpaint_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Take 1 of 1 (frame 1045): sh010_klein_f1045_inpaint_A.png. 1 new take in <OUT>/out."
+  ],
+  "sent": [
+   {
+    "images": [
+     "image/png 512x512 07796265eea4",
+     "image/png 512x512 7f88171d2d2f"
+    ],
+    "kind": "inpaint",
+    "model": "comfyui-flux2-klein-4b",
+    "pixels": [
+     512,
+     512
+    ],
+    "text": "Remove every object, vehicle and person from the middle of the picture. An empty scene: only the ground and background continue there. Keep everything else in the image exactly the same."
+   }
+  ]
+ },
+ "node comfyui fails": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 5,
+     "NBPrompt": "x",
+     "NBRoom": 35,
+     "NBVariations": 2
+    }
+   },
+   "takes": [
+    [],
+    0
+   ]
+  },
+  "files": [],
+  "nodes": [
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   }
+  ],
+  "result": [
+   false,
+   "image 1: no model; image 2: the same; image 3: the same"
+  ],
+  "sent": [
+   {
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "kind": "edit",
+    "model": "comfyui-flux2-klein-4b",
+    "pixels": [
+     800,
+     600
+    ],
+    "text": "x Keep everything else in the image exactly the same."
+   },
+   {
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "kind": "edit",
+    "model": "comfyui-flux2-klein-4b",
+    "pixels": [
+     800,
+     600
+    ],
+    "text": "x Keep everything else in the image exactly the same."
+   },
+   {
+    "images": [
+     "image/png 800x600 f1054e5ba92b"
+    ],
+    "kind": "edit",
+    "model": "comfyui-flux2-klein-4b",
+    "pixels": [
+     800,
+     600
+    ],
+    "text": "x Keep everything else in the image exactly the same."
+   }
+  ]
+ },
+ "node comfyui layers": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 5,
+     "NBPrompt": "x",
+     "NBRoom": 35,
+     "NBWording": 2
+    }
+   },
+   "takes": [
+    [],
+    0
+   ]
+  },
+  "files": [],
+  "nodes": [
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   }
+  ],
+  "result": [
+   false,
+   "Only Nano Banana 3 makes layers: choose it under Model."
+  ],
+  "sent": []
+ },
+ "node comfyui not running": {
+  "extra": {
+   "parts": {
+    "NB_Alpha": {
+     "NBModel": 5,
+     "NBPrompt": "x",
+     "NBRoom": 35
+    }
+   },
+   "takes": [
+    [],
+    0
+   ]
+  },
+  "files": [],
+  "nodes": [
+   {
+    "at": [
+     10,
+     9
+    ],
+    "inputs": {},
+    "name": "NanoBanana1",
+    "type": "GroupOperator",
+    "wires": {}
+   }
+  ],
+  "result": [
+   false,
+   "ComfyUI is not answering"
+  ],
+  "sent": []
+ },
  "node edit": {
   "extra": {
    "parts": {
@@ -2542,6 +2839,108 @@
     "NB"
    ]
   }
+ },
+ "window comfyui": {
+  "extra": false,
+  "files": [
+   "out/sh010_klein_f1045_inpaint_A.png"
+  ],
+  "nodes": [
+   {
+    "at": [
+     12,
+     7
+    ],
+    "inputs": {},
+    "name": "Polygon1",
+    "type": "PolygonMask",
+    "wires": {}
+   },
+   {
+    "at": [
+     3.5,
+     6.5
+    ],
+    "inputs": {
+     "Clip": "<OUT>/out/sh010_klein_f1045_inpaint_A.png",
+     "GlobalIn": 1001,
+     "GlobalOut": 1100,
+     "HoldFirstFrame": 0,
+     "HoldLastFrame": 0,
+     "Loop": 1
+    },
+    "name": "Loader_Klein_f1045_inpaint_A",
+    "type": "Loader",
+    "wires": {}
+   },
+   {
+    "at": [
+     5.0,
+     6.5
+    ],
+    "inputs": {
+     "Height": 512,
+     "UseFrameFormatSettings": 0,
+     "Width": 512
+    },
+    "name": "Resize_Klein_f1045_inpaint_A",
+    "type": "BetterResize",
+    "wires": {
+     "Input": "Loader_Klein_f1045_inpaint_A"
+    }
+   },
+   {
+    "at": [
+     6.5,
+     6.5
+    ],
+    "inputs": {
+     "KeepCentered": 0,
+     "XOffset": -86,
+     "XSize": 800,
+     "YOffset": -88,
+     "YSize": 600
+    },
+    "name": "Crop_Uncrop_Klein_f1045_inpaint_A",
+    "type": "Crop",
+    "wires": {
+     "Input": "Resize_Klein_f1045_inpaint_A"
+    }
+   },
+   {
+    "at": [
+     8.0,
+     6.5
+    ],
+    "inputs": {},
+    "name": "Merge1",
+    "type": "Merge",
+    "wires": {
+     "Background": "Plate",
+     "EffectMask": "Polygon1",
+     "Foreground": "Crop_Uncrop_Klein_f1045_inpaint_A"
+    }
+   }
+  ],
+  "result": [
+   true,
+   "Saved 1 image in <OUT>/out (frame 1045, from node 'Plate' through mask 'Polygon1') and added the Loader Loader_Klein_f1045_inpaint_A. Each one has a Resize to 512x512, an Uncrop and a Merge over 'Plate' through the mask 'Polygon1' (crop 512x512 at 86, 88 of the 800x600 plate)."
+  ],
+  "sent": [
+   {
+    "images": [
+     "image/png 512x512 985f639e3e74",
+     "image/png 512x512 7f88171d2d2f"
+    ],
+    "kind": "inpaint",
+    "model": "comfyui-flux2-klein-4b",
+    "pixels": [
+     512,
+     512
+    ],
+    "text": "Remove every object, vehicle and person from the middle of the picture. An empty scene: only the ground and background continue there. Keep everything else in the image exactly the same."
+   }
+  ]
  },
  "window crop": {
   "extra": false,

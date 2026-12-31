@@ -9,6 +9,7 @@ from ..host.session import host_is_resolve
 from ..platform.desktop import centered_geometry
 from ..platform.keystore import load_api_key, save_api_key
 from ..prompts import MAX_LAYERS, MODES, WORDINGS
+from ..providers.comfyui import DEFAULT_ADDRESS
 from ..providers.registry import MODELS, provider_for
 from ..settings import VARIATIONS, default_settings, save_settings
 from .common import (
@@ -122,11 +123,19 @@ def show_window(fusion, comp, bmd, settings):
                 ui.HGap(0, 1),
             ]),
 
-            section_heading(ui, "4. API key"),
-            ui.HGroup({"Weight": 0, "Spacing": 8}, [
-                ui.Label({"Text": "Gemini key", "Weight": 0, "MinimumSize": [90, 0]}),
-                ui.LineEdit({"ID": "Key", "EchoMode": "Password",
-                             "PlaceholderText": KEY_SAVED_TEXT if load_api_key("") else KEY_MISSING_TEXT}),
+            section_heading(ui, "4. Service"),
+            # The Gemini key or, for a model that needs none, where ComfyUI is.
+            ui.Stack({"ID": "Service", "Weight": 0}, [
+                ui.HGroup({"Weight": 0, "Spacing": 8}, [
+                    ui.Label({"Text": "Gemini key", "Weight": 0, "MinimumSize": [90, 0]}),
+                    ui.LineEdit({"ID": "Key", "EchoMode": "Password",
+                                 "PlaceholderText": KEY_SAVED_TEXT if load_api_key("") else KEY_MISSING_TEXT}),
+                ]),
+                ui.HGroup({"Weight": 0, "Spacing": 8}, [
+                    ui.Label({"Text": "ComfyUI at", "Weight": 0, "MinimumSize": [90, 0]}),
+                    ui.LineEdit({"ID": "Address", "Text": settings["comfyui_address"],
+                                 "PlaceholderText": DEFAULT_ADDRESS}),
+                ]),
             ]),
 
             ui.VGap(6, 0),
@@ -152,6 +161,7 @@ def show_window(fusion, comp, bmd, settings):
         """Put the chosen model's sizes in the Size list, keeping `wanted` if the model makes it."""
         model = model_ids[max(0, itm["Model"].CurrentIndex)]
         provider = provider_for(model)
+        itm["Service"].CurrentIndex = 0 if provider.needs_key else 1
         size_keys[:] = provider.sizes(model)
         itm["Size"].Clear()
         itm["Size"].AddItems([provider.size_label(model, k) for k in size_keys])
@@ -184,8 +194,8 @@ def show_window(fusion, comp, bmd, settings):
                                   "Click the node you want to edit (and a mask node), put the playhead "
                                   "on the frame, then click Generate.")
         if new_image:
-            itm["Hint"].Text = ("Describe the image you want. Gemini makes a new image in the comp's "
-                                "shape and it comes in as a Loader, at the size it was generated.")
+            itm["Hint"].Text = ("Describe the image you want. The new image has the comp's shape and comes in "
+                                "as a Loader, at the size it was generated.")
             itm["Nodes"].Text = "None needed: only the prompt is sent."
             return
         if layers:
@@ -231,6 +241,7 @@ def show_window(fusion, comp, bmd, settings):
             "background": itm["Background"].Text,
             "output_dir": itm["OutDir"].Text.strip() or default_settings()["output_dir"],
             "key": itm["Key"].Text,
+            "comfyui_address": itm["Address"].Text.strip() or DEFAULT_ADDRESS,
         }
 
     state = {"done": False, "closing": False, "values": None}
@@ -268,6 +279,9 @@ def show_window(fusion, comp, bmd, settings):
             itm["Key"].PlaceholderText = (KEY_SAVED_TEXT if where == "keychain" else
                                           "Key saved in ~/.cvt (the %s could not be used). Paste a new key only to replace it." % KEY_STORE
                                           if where == "file" else KEY_MISSING_TEXT)
+        if values["comfyui_address"] != settings["comfyui_address"]:  # read from the settings when it is used
+            settings["comfyui_address"] = values["comfyui_address"]
+            save_settings(settings)
         itm["Status"].StyleSheet = BIG_WARNING_STYLE
         itm["Status"].Text = "WORKING - DO NOT TOUCH %s" % app_name.upper()
         itm["Detail"].StyleSheet = HINT_STYLE
@@ -314,7 +328,7 @@ def show_window(fusion, comp, bmd, settings):
             itm["Generate"].Text = "Generate"
             itm["Cancel"].Enabled = True
 
-    for box in ["Prompt", "Background"] + ["Layer%d" % n for n in range(1, MAX_LAYERS + 1)]:
+    for box in ["Prompt", "Background", "Address"] + ["Layer%d" % n for n in range(1, MAX_LAYERS + 1)]:
         setattr(getattr(win.On, box), "TextChanged", on_edit)
     for combo in ("Size", "Variations"):
         setattr(getattr(win.On, combo), "CurrentIndexChanged", on_edit)

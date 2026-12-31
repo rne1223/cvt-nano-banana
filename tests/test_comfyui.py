@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import sys
 import tempfile
 import threading
@@ -34,6 +35,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         state = self.server.state
         if self.path.startswith("/history/"):
             self.reply({} if state["busy"] else {"job1": state["entry"]})
+        elif self.path == "/system_stats":
+            self.reply(state["stats"])
         elif self.path == "/queue":
             self.reply({"queue_running": [[0, state["running"], {}, {}, []]], "queue_pending": []})
         elif self.path.startswith("/view?"):
@@ -60,7 +63,7 @@ class Provider(unittest.TestCase):
     def setUp(self):
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.state = self.server.state = {"busy": False, "running": "job1", "posts": [], "uploads": {}, "asked": [],
-                                          "refuse": None, "entry": None}
+                                          "refuse": None, "entry": None, "stats": {"system": {}}}
         threading.Thread(target=self.server.serve_forever, args=(0.02,), daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -164,6 +167,20 @@ class Provider(unittest.TestCase):
         for address in ("127.0.0.1:1", "nonsense://x", "http://["):
             self.address = address
             self.assertIn("ComfyUI is not answering at", self.ask("new").error)
+
+    def test_problem(self):
+        self.assertEqual(self.provider.problem(), "")
+        self.state["stats"] = {}
+        self.assertIn("it is not ComfyUI", self.provider.problem())
+        self.state["stats"] = b"<html>"
+        self.assertIn("Check the address", self.provider.problem())
+        self.address = "127.0.0.1:1"
+        self.assertIn("Start it", self.provider.problem())
+        with socket.socket() as silent:  # takes the connection and says nothing, as when it is busy
+            silent.bind(("127.0.0.1", 0))
+            silent.listen(1)
+            self.address = "127.0.0.1:%d" % silent.getsockname()[1]
+            self.assertEqual(self.provider.problem(), "")
 
     def test_stops_answering(self):
         patch(self, "SILENCE", 0.5)

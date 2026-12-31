@@ -4,9 +4,11 @@ request that would be sent, the nodes added to the comp and the message shown.
 Run:                  python -m unittest discover tests
 After a wanted change: set UPDATE_GOLDEN=1, run it again, and read the diff of golden.json."""
 import base64
+import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import sys
@@ -16,7 +18,8 @@ import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fake_fusion as fake  # noqa: E402
-from support import nb, patch, set_resolve  # noqa: E402
+from support import ROOT, nb, patch, set_resolve  # noqa: E402
+from cvt_nano_banana.providers import registry as provider_registry  # noqa: E402
 
 GOLDEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "golden.json")
 UPDATE = bool(os.environ.get("UPDATE_GOLDEN"))
@@ -303,6 +306,58 @@ class Jobs(GoldenCase):
     def test_node_references(self):
         big = self.comp.add("Loader", "Big", 1, 1, (3000, 1500, (1, 2, 3, 255), []))
         self.node("references", self.with_alpha([MASK_BOX]), refs=[self.plate, big], NBPrompt="like image 3")
+
+    def klein(self, problem=""):
+        def generate(provider, key, request, tick=None):
+            self.sent.append({"model": request.model, "kind": request.kind, "text": request.prompt, "pixels":
+                              request.pixels, "images": [m + " " + describe(d) for d, m in request.pictures()]})
+            return nb.ImageResult(error="no model") if self.failing else nb.ImageResult(
+                [(fake.flat_png(1024, 1024, (1, 2, 3, 255)), "image/png")])
+        for name, value in (("generate", generate), ("problem", lambda provider: problem)):
+            self.addCleanup(setattr, nb.ComfyUI, name, getattr(nb.ComfyUI, name))
+            setattr(nb.ComfyUI, name, value)
+        patch(self, "load_api_key", lambda typed="": "")  # it needs none
+
+    def test_node_comfyui(self):
+        self.klein()
+        self.node("comfyui", self.with_alpha([MASK_BOX]), NBModel=5, NBSize=1)
+
+    def test_node_comfyui_fails(self):
+        self.klein()
+        self.failing = {1}
+        self.node("comfyui fails", self.plate, NBModel=5, NBPrompt="x", NBVariations=2)
+
+    def test_node_comfyui_not_running(self):
+        self.klein("ComfyUI is not answering")
+        renders = []
+        patch(self, "render_alpha_masked", lambda *a, **k: renders.append(1))
+        self.node("comfyui not running", self.plate, NBModel=5, NBPrompt="x")
+        self.assertEqual((renders, self.sent), ([], []))
+
+    def test_node_comfyui_layers(self):
+        self.klein("ComfyUI is not answering")
+        self.node("comfyui layers", self.plate, NBModel=5, NBWording=2, NBPrompt="x")
+        self.assertEqual(self.sent, [])
+
+    def test_window_comfyui(self):
+        self.klein()
+        self.window("comfyui", [self.plate, self.mask()], model="comfyui-flux2-klein-4b")
+
+    def test_node_lists_match(self):
+        """The macro's lists are fixed text and the node saves a place in them."""
+        with open(glob.glob(os.path.join(ROOT, "Macros", "cvt_NanoBanana_v*.setting"))[0], encoding="utf-8") as f:
+            macro = f.read()
+
+        def choices(control):
+            part = macro[macro.index("\t%s = {\n" % control):]
+            return re.findall(r'CCS_AddString = "([^"]*)"', part[:part.index("LINKS_Name")])
+
+        models = provider_registry.MODELS
+        self.assertEqual(choices("NBModel"), [label.split(" (")[0] for label, _ in models])
+        self.assertEqual(choices("NBSize"), nb.SIZES)
+        default = [m for _, m in models].index(provider_registry.DEFAULT_MODEL)
+        self.assertEqual(re.findall(r"NBModel = Input { Value = (\d+)", macro), [str(default)])
+        self.assertEqual(re.findall(r'Source = "NBModel", Default = (\d+)', macro), [str(default)])
 
     def test_node_new(self):
         self.node("new", NBPrompt="a cat", NBVariations=2)
