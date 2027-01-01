@@ -82,3 +82,6 @@ class Provider(object):
         """Make one image: an ImageResult. It may run on a thread, so no Fusion calls in here. tick(), if
         given, is called often while waiting; when it returns False the request is to be stopped."""
         raise NotImplementedError
+
+    def finished(self):
+        """Called once after a job's last image, also when it failed or was cancelled. On the same thread."""

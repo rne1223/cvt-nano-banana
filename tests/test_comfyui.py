@@ -31,6 +31,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def parse_request(self):
+        """ComfyUI is dropping its addresses without /api."""
+        if not http.server.BaseHTTPRequestHandler.parse_request(self):
+            return False
+        if not self.path.startswith("/api/"):
+            self.send_error(404)
+            return False
+        self.path = self.path[4:]
+        return True
+
     def do_GET(self):
         state = self.server.state
         if self.path.startswith("/history/"):
@@ -68,7 +78,8 @@ class Provider(unittest.TestCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.address = "http://127.0.0.1:%d" % self.server.server_port
-        patch(self, "load_settings", lambda: {"comfyui_address": self.address})
+        patch(self, "load_settings", lambda: dict(self.more, comfyui_address=self.address))
+        self.more = {}
         self.own = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.own)
         patch(self, "OWN_WORKFLOWS", self.own)
@@ -181,6 +192,15 @@ class Provider(unittest.TestCase):
             silent.listen(1)
             self.address = "127.0.0.1:%d" % silent.getsockname()[1]
             self.assertEqual(self.provider.problem(), "")
+
+    def test_frees_memory(self):
+        self.provider.finished()
+        self.assertEqual(self.state["asked"], [("/free", {"unload_models": True, "free_memory": True})])
+        self.more = {"comfyui_free_memory": False}
+        self.provider.finished()
+        self.assertEqual(len(self.state["asked"]), 1)
+        self.more, self.address = {}, "127.0.0.1:1"
+        self.provider.finished()  # it has stopped: nothing to free, and no error
 
     def test_stops_answering(self):
         patch(self, "SILENCE", 0.5)

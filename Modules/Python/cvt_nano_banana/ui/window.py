@@ -135,6 +135,8 @@ def show_window(fusion, comp, bmd, settings):
                     ui.Label({"Text": "ComfyUI at", "Weight": 0, "MinimumSize": [90, 0]}),
                     ui.LineEdit({"ID": "Address", "Text": settings["comfyui_address"],
                                  "PlaceholderText": DEFAULT_ADDRESS}),
+                    ui.CheckBox({"ID": "FreeMemory", "Text": "Free its memory after each job",
+                                 "Checked": bool(settings["comfyui_free_memory"]), "Weight": 0}),
                 ]),
             ]),
 
@@ -242,6 +244,7 @@ def show_window(fusion, comp, bmd, settings):
             "output_dir": itm["OutDir"].Text.strip() or default_settings()["output_dir"],
             "key": itm["Key"].Text,
             "comfyui_address": itm["Address"].Text.strip() or DEFAULT_ADDRESS,
+            "comfyui_free_memory": bool(itm["FreeMemory"].Checked),
         }
 
     state = {"done": False, "closing": False, "values": None}
@@ -279,8 +282,9 @@ def show_window(fusion, comp, bmd, settings):
             itm["Key"].PlaceholderText = (KEY_SAVED_TEXT if where == "keychain" else
                                           "Key saved in ~/.cvt (the %s could not be used). Paste a new key only to replace it." % KEY_STORE
                                           if where == "file" else KEY_MISSING_TEXT)
-        if values["comfyui_address"] != settings["comfyui_address"]:  # read from the settings when it is used
-            settings["comfyui_address"] = values["comfyui_address"]
+        comfyui = {k: values[k] for k in ("comfyui_address", "comfyui_free_memory")}
+        if any(settings[k] != v for k, v in comfyui.items()):  # read from the settings when they are used
+            settings.update(comfyui)
             save_settings(settings)
         itm["Status"].StyleSheet = BIG_WARNING_STYLE
         itm["Status"].Text = "WORKING - DO NOT TOUCH %s" % app_name.upper()

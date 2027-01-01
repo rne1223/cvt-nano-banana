@@ -37,7 +37,10 @@ class Service(object):
     name = "Test"
 
     def __init__(self, waits=0):
-        self.waits, self.asked, self.stopped = waits, 0, False
+        self.waits, self.asked, self.stopped, self.ends = waits, 0, False, 0
+
+    def finished(self):
+        self.ends += 1
 
     def generate(self, key, request, tick=None):
         self.asked += 1
@@ -75,8 +78,10 @@ class Runner(unittest.TestCase):
 
     def test_runs_twice(self):
         for _ in range(2):
-            self.runner.start(self.job(Service(), 2))
+            service = Service()
+            self.runner.start(self.job(service, 2))
             self.run_out()
+            self.assertEqual((service.asked, service.ends), (2, 1))
         self.assertEqual(self.ended, [(True, "made made")] * 2)
         self.assertFalse(any(t.on for t in self.ui.timers))
 
@@ -89,6 +94,7 @@ class Runner(unittest.TestCase):
         self.assertEqual(self.shown[-1], "Cancelling ...")
         self.run_out()
         self.assertTrue(service.stopped)
+        self.assertEqual(service.ends, 1)
         self.assertEqual((service.asked, self.ended), (1, [(True, "cancelled")]))
 
     def test_cancel_before_sending(self):
@@ -111,6 +117,9 @@ class Runner(unittest.TestCase):
         class Bad(Service):
             def generate(self, *a):
                 raise ValueError("bad")
+
+            def finished(self):
+                raise ValueError("this is only printed")
 
         for make, text in ((broken, "Something went wrong: oh no"), (refused, "no key")):
             self.runner.start(make)

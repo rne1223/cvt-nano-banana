@@ -34,6 +34,10 @@ def ask_in_thread(shared, provider, key, request, count):
         except Exception as e:  # reported like a failed request
             shared["replies"].append(ImageResult(error="the request failed: %s" % e))
         finally:
+            try:
+                provider.finished()
+            except Exception as e:  # the images are what counts
+                print("%s: %s" % (provider.name, e))
             shared["finished"] = True
 
     thread = threading.Thread(target=work)

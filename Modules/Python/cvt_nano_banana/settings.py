@@ -41,6 +41,7 @@ def default_settings():
         "output_dir": DEFAULT_OUT_DIR,
         "comfyui_address": DEFAULT_ADDRESS,
         "comfyui_folder": "",         # where start-comfyui finds it
+        "comfyui_free_memory": True,  # after each job, so Resolve has it
     }
 
 

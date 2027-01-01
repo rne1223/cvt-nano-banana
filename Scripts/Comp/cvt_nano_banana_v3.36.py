@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ---------------------------------------------------------------------------
-# cvt_nano_banana_v3.35
+# cvt_nano_banana_v3.36
 #
 # From Creative Video Tips (CVT)
 # Created by Chadwick  |  https://creativevideotips.com
@@ -15,13 +15,13 @@
 #      Fusion page (DaVinci Resolve or Fusion Studio) as a still image. When a
 #      mask node is selected too, it crops around the mask and sends the mask
 #      with the frame, so the model changes only the masked area.
-#   2. Sends that frame and your text prompt to a Nano Banana (Gemini image)
-#      model to edit it. In the "New image from the prompt" mode it sends only
+#   2. Sends that frame and your text prompt to ComfyUI on your own computer, or
+#      to a Nano Banana (Gemini image) model, to edit it. In the "New image from the prompt" mode it sends only
 #      the prompt and gets a brand new image.
 #   3. Saves the image into ProjectMedia:/VFX/Nano Banana/ (by default) with the
 #      frame number in its name, and adds a Loader for it to the comp (with a
 #      mask: Resize, Uncrop and a Merge over the plate through the mask).
-#   4. Runs the Nano Banana node (macro cvt_NanoBanana_v3.35.setting) when its
+#   4. Runs the Nano Banana node (macro cvt_NanoBanana_v3.36.setting) when its
 #      Generate, Previous or Next button is clicked: the node's Image input
 #      carries the mask in its alpha, up to three Reference inputs go with it,
 #      and the result comes out of the node uncropped to the full frame, with
@@ -38,17 +38,18 @@
 #                   of the same version)
 # ---------------------------------------------------------------------------
 """
-cvt_nano_banana_v3.35.py
+cvt_nano_banana_v3.36.py
 ===================================
 
-Edit a frame of your Fusion comp with a Nano Banana (Gemini) image model (optionally only
+Edit a frame of your Fusion comp with ComfyUI or a Nano Banana (Gemini) image model (optionally only
 inside a mask), or make a new image from a prompt, and bring the result into the comp as a
 Loader. Called Nano Banana Edit Frame before v3.00.
 
-You need a Gemini API key (https://aistudio.google.com/apikey). Paste it into
+With ComfyUI you need no key, but it must be running (README.md says how to set it up).
+For the Nano Banana models you need a Gemini API key (https://aistudio.google.com/apikey). Paste it into
 the window once: it is kept in your macOS Keychain or Windows Credential Manager (encrypted
 by your login), never inside the script or in a file. The GEMINI_API_KEY environment variable works too.
-Each request is billed to your Google account, so the script only sends
+Each Gemini request is billed to your Google account, so the script only sends
 something when you click Generate.
 
 Notes:
@@ -74,7 +75,7 @@ Notes:
     <project>_<clip>_<model>_f<frame>_layers_<letter>_background, ..._cutout1_<item> and so on.
   * In Resolve the images also go into the media pool, in VFX > Nano Banana (inside the FINISHING
     bin when the project has one), so an editor can browse them. The comp uses its own Loaders.
-  * Mode "New image from the prompt" sends no frame: Gemini makes a new image from the prompt,
+  * Mode "New image from the prompt" sends no frame: the model makes a new image from the prompt,
     in the comp's shape, and it comes back as a Loader, at the size it was generated.
   * If the Saver render does not write a frame, nothing is sent and the status
     line says why. The frame is always the node's output at the current frame of the
@@ -87,9 +88,9 @@ Notes:
     the folder, so every frame and every try is kept, and a name never ends in digits (Fusion
     would read it as an image sequence). The folder can be a Resolve path name such as
     ProjectMedia:/VFX/Nano Banana/, which follows the open project.
-  * A progress bar shows while Gemini works (usually 10 to 60
+  * A progress bar shows while the image is made (usually 10 to 60
     seconds). The status line updates when the request finishes.
-  * The image is sent with curl on a Mac (it ships with macOS) and with Python's own urllib on
+  * To Gemini the image is sent with curl on a Mac (it ships with macOS) and with Python's own urllib on
     Windows, so nothing extra has to be installed.
   * The edited image can come back at a different size from the timeline;
     the aspect ratio normally matches the frame you sent.
@@ -98,7 +99,7 @@ Notes:
 import os
 import sys
 
-VERSION = "3.35"  # the package's version must be the same
+VERSION = "3.36"  # the package's version must be the same
 
 
 def find_package():

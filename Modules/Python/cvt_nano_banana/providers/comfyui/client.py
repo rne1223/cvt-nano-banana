@@ -34,7 +34,8 @@ class Client(object):
 
     def _send(self, path, data=None, content_type="application/json", timeout=30):
         try:
-            request = urllib.request.Request(self.address + path, data=data, headers={"Content-Type": content_type})
+            request = urllib.request.Request(self.address + "/api" + path, data=data,
+                                             headers={"Content-Type": content_type})
             with _OPENER.open(request, timeout=timeout) as reply:
                 return reply.read()
         except urllib.error.HTTPError as e:
@@ -117,6 +118,10 @@ class Client(object):
         pictures = (entry.get("outputs") or {}).get(output, {}).get("images") or []
         return [(self._send("/view?" + urllib.parse.urlencode({k: p.get(k, "") for k in (
             "filename", "subfolder", "type")}), timeout=120), "image/png") for p in pictures]
+
+    def free(self):
+        """Have it let go of its models, in graphics and normal memory. It does so once nothing is running."""
+        self._send("/free", b'{"unload_models": true, "free_memory": true}', timeout=5)
 
     def cancel(self, job):
         """Take our job out of the queue, or stop it if it is running. Never another job."""

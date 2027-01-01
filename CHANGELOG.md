@@ -3,25 +3,28 @@
 Newest first. The script, the Nano Banana node and the hotkey share one version number. Entries marked
 **Node** are changes to the node itself. The Outpaint Canvas macro has its own numbers, at the end.
 
-## Unreleased (still numbered 3.35)
+## Nano Banana
+
+### 3.36
 
 - Windows support: the request goes out with Python's urllib instead of curl, the key is kept in Windows
   Credential Manager, and drive-letter and network folders work. The Mac still uses curl and the Keychain.
 - **Node:** Fixed on Windows: the node timed out waiting for Gemini, because its progress window left the
   request almost no time to run.
-- Images can be made by ComfyUI (FLUX.2 klein 4B) on your own computer: no key, no cost, nothing leaves the
+- **Node:** Images can be made by ComfyUI (FLUX.2 klein 4B) on your own computer: no key, no cost, nothing leaves the
   machine. It is the default model of new nodes; nodes already in a comp keep theirs and do not list it, so add
   a new node to use it. The script window has a box for ComfyUI's address.
 - `python Modules/Python/cvt_nano_banana start-comfyui --folder PATH` starts ComfyUI at that address, in the
   terminal. The folder is remembered. It also works on the installed copy of the package.
+- ComfyUI's memory is freed after each job, so Resolve has it. Untick "Free its memory after each job" in the
+  script window to keep the models loaded; the next image then starts sooner.
 - The script window's Cancel stops a running request, and it says so when the pictures are too big to send.
 - A key with characters a Gemini key never has is no longer written to the fallback key file (both systems).
 - The script is split into the `cvt_nano_banana` package (`Modules/Python`), started by a small launcher in
   `Scripts/Comp`. Both must be installed.
-- `install.py` copies everything into the apps' folders.
+- `install.py` copies everything into the apps' folders, and moves files of other versions to
+  `~/.cvt/older_versions`.
 - The version history moved from the script and the macros to this file.
-
-## Nano Banana
 
 ### 3.35
 

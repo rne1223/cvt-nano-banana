@@ -8,7 +8,7 @@ KEY_STORE = "Windows Credential Manager" if IS_WINDOWS else "Keychain"  # named 
 COMPUTER = "PC" if IS_WINDOWS else "Mac"
 
 SCRIPT_TITLE = "Nano Banana"  # prefix for printed messages and window titles
-VERSION = "3.35"                         # keep in sync with the launcher in Scripts/Comp
+VERSION = "3.36"                         # keep in sync with the launcher in Scripts/Comp
 BRAND = "Creative Video Tips"            # shown at the end of every window title
 
 # The settings file is here, and the API key's fallback file.

@@ -181,6 +181,14 @@ class ComfyUI(Provider):
             return ImageResult(error="cancelled")
         return ImageResult(pictures, no_image="" if pictures else "ComfyUI finished without a picture")
 
+    def finished(self):
+        from ...settings import load_settings
+        if load_settings().get("comfyui_free_memory", True):
+            try:
+                Client(self.address()).free()
+            except ComfyError:  # the images say so already when it has stopped
+                pass
+
     def fill_in(self, client, request):
         """The workflow for a request, with its pictures sent: (workflow, ID of the output node)."""
         workflow = load_workflow(request.kind)

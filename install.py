@@ -4,9 +4,11 @@
     python install.py             install for each app found
     python install.py --dry-run   only show what would be copied
 
+Files of other versions are moved to ~/.cvt/older_versions, so the apps do not show two of everything.
 Quit the apps first when the node or the hotkey changed: they read those when they start."""
 import glob
 import os
+import re
 import shutil
 import sys
 
@@ -14,6 +16,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PACKAGE = os.path.join("Modules", "Python", "cvt_nano_banana")
 FILES = (os.path.join("Scripts", "Comp", "cvt_nano_banana_v*.py"), os.path.join("Macros", "*.setting"),
          os.path.join("Config", "cvt_nano_banana_hotkey_v*.fu"))
+OLDER = os.path.join(os.path.expanduser("~"), ".cvt", "older_versions")
+
+
+def other_versions(target):
+    """The files next to `target` that have its name with another version number."""
+    version = re.compile(r"_v\d+\.\d+(?=\.\w+$)")
+    folder, name = os.path.split(target)
+    if not version.search(name) or not os.path.isdir(folder):
+        return []
+    return [os.path.join(folder, other) for other in sorted(os.listdir(folder))
+            if other != name and version.search(other) and version.sub("", other) == version.sub("", name)]
 
 
 def app_folders():
@@ -36,6 +49,14 @@ def install(folder, dry_run=False):
             if not dry_run:
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 shutil.copyfile(source, target)
+            for old in other_versions(target):
+                aside = os.path.join(OLDER, os.path.relpath(old, folder))
+                print("  %s\n    moved to %s" % (old, aside) if not dry_run else "  %s\n    would move to %s" % (old, aside))
+                if not dry_run:
+                    os.makedirs(os.path.dirname(aside), exist_ok=True)
+                    if os.path.exists(aside):
+                        os.remove(aside)
+                    shutil.move(old, aside)
     target = os.path.join(folder, PACKAGE)
     print("  " + target + os.sep)
     if not dry_run:
