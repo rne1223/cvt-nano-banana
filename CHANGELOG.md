@@ -12,6 +12,8 @@ Newest first. The script, the Nano Banana node and the hotkey share one version 
 - Images can be made by ComfyUI (FLUX.2 klein 4B) on your own computer: no key, no cost, nothing leaves the
   machine. It is the default model of new nodes; nodes already in a comp keep theirs and do not list it, so add
   a new node to use it. The script window has a box for ComfyUI's address.
+- `python Modules/Python/cvt_nano_banana start-comfyui --folder PATH` starts ComfyUI at that address, in the
+  terminal. The folder is remembered. It also works on the installed copy of the package.
 - The script window's Cancel stops a running request, and it says so when the pictures are too big to send.
 - A key with characters a Gemini key never has is no longer written to the fallback key file (both systems).
 - The script is split into the `cvt_nano_banana` package (`Modules/Python`), started by a small launcher in

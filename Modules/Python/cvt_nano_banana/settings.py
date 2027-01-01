@@ -40,6 +40,7 @@ def default_settings():
         "background": "",             # the Background box
         "output_dir": DEFAULT_OUT_DIR,
         "comfyui_address": DEFAULT_ADDRESS,
+        "comfyui_folder": "",         # where start-comfyui finds it
     }
 
 

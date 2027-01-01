@@ -58,11 +58,15 @@ class Client(object):
     def post(self, path, body):
         return self._json(self._send(path, json.dumps(body).encode("utf-8")))
 
+    def check(self):
+        """Raises ComfyError unless ComfyUI answers."""
+        if "system" not in self._json(self._send("/system_stats", timeout=3)):
+            raise ComfyError("%s answers, but it is not ComfyUI. Check the address" % self.address)
+
     def problem(self):
         """Why it cannot be used now, or "". Slow is fine: it may be busy loading a model."""
         try:
-            if "system" not in self._json(self._send("/system_stats", timeout=3)):
-                return "%s answers, but it is not ComfyUI. Check the address" % self.address
+            self.check()
         except ComfyError as e:
             return "" if getattr(e, "slow", False) else str(e)
         return ""
